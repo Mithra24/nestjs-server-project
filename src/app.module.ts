@@ -4,9 +4,17 @@ import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { AuthModule } from './auth/auth.module';
+import { HealthModule } from './health/health.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
-  imports: [UsersModule, SubscriptionsModule, AuthModule],
+  imports: [
+    AuthModule,
+    UsersModule,
+    SubscriptionsModule,
+    HealthModule,
+    PrismaModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

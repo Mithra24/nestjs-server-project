@@ -1,8 +1,57 @@
-import { NestFactory } from '@nestjs/core';
+import {
+  InternalServerErrorException,
+  ValidationPipe,
+  NestApplicationOptions,
+} from '@nestjs/common';
+import {  NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { config as dotEnvConfig } from 'dotenv';
+import { GlobalAuthGuard } from './auth/core/global-auth.guard';
+import { ConfigService } from '@nestjs/config';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+// Load environment variables from .env file
+dotEnvConfig();
+
+async function main() {
+  let nestOptions: NestApplicationOptions = {};
+
+  const app = await NestFactory.create(AppModule, nestOptions);
+
+  const configService = app.get(ConfigService);
+
+  let port: number;
+
+  const portValue = configService.get<string>('PORT');
+
+  if (!portValue) {
+    throw new InternalServerErrorException(
+      'PORT is not defined in environment variables',
+    );
+  } else {
+    port = Number(portValue);
+  }
+
+  // Setting up the global API prefix
+  app.setGlobalPrefix('api');
+
+  // Apply the Global Guard
+  app.useGlobalGuards(app.get(GlobalAuthGuard));
+
+  // Using ValidationPipe globally for auto-validation
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidUnknownValues: false,
+    }),
+  );
+
+  // Enables graceful shutdown hooks globally
+  app.enableShutdownHooks();
+
+  void app.listen(port);
+
+  return app;
 }
-bootstrap();
+
+module.exports = main();
