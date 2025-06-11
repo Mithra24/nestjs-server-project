@@ -5,9 +5,9 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client-js"
-  output   = "../generated/prisma"
-  binaryTargets   = ["native", "linux-arm64-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "linux-arm64-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
 }
 
 datasource db {
@@ -15,13 +15,28 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Users{
-   id                    String    @id @default(cuid()) @map("user_id") @db.VarChar(25)
-    email                 String    @unique @db.VarChar(255)
-    emailVerified         DateTime? @db.Timestamptz(6)
-    name                  String?   @db.VarChar(255)
-    image                 String?   @db.VarChar(255)
-    createdAt            DateTime  @default(now()) @db.Timestamptz(6)
-    updatedAt            DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
-    mobile              String?   @db.VarChar(20)
+model Users {
+  id              String            @id @default(cuid()) @map("user_id") @db.VarChar(25)
+  email           String            @unique @db.VarChar(255)
+  emailVerified   DateTime?         @db.Timestamptz(6)
+  name            String?           @db.VarChar(255)
+  image           String?           @db.VarChar(255)
+  createdAt       DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime          @default(now()) @updatedAt @db.Timestamptz(6)
+  mobile          String?           @db.VarChar(20)
+  UserCredentials UserCredentials[]
+
+  @@map("Users")
+}
+
+model UserCredentials {
+  id        String   @id @default(cuid()) @map("user_password_id") @db.VarChar(25)
+  userId    String   @map("user_id") @db.VarChar(25)
+  password  String   @map("password") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  isActive  Boolean
+  user      Users    @relation(fields: [userId], references: [id])
+
+  @@map("UserCredentials")
 }
