@@ -14,3 +14,14 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Users{
+   id                    String    @id @default(cuid()) @map("user_id") @db.VarChar(25)
+    email                 String    @unique @db.VarChar(255)
+    emailVerified         DateTime? @db.Timestamptz(6)
+    name                  String?   @db.VarChar(255)
+    image                 String?   @db.VarChar(255)
+    createdAt            DateTime  @default(now()) @db.Timestamptz(6)
+    updatedAt            DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+    mobile              String?   @db.VarChar(20)
+}
