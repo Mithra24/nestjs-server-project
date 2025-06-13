@@ -25,10 +25,10 @@ export class AuthService {
       throw new BadRequestException('Username and password are required');
     }
 
-    const userData = await this.prisma.userCredentials.findFirst({
+    const userData = await this.prisma.userCredential.findFirst({
       where: {
         isActive: true,
-        user: {
+        User: {
           email: email,
         },
       },
@@ -73,13 +73,13 @@ export class AuthService {
       throw new BadRequestException('Username and password are required');
     }
 
-    const existingUser = await this.prisma.users.findFirst({
+    const existingUser = await this.prisma.user.findFirst({
       where: {
         email: email,
       },
       select: {
         id: true,
-        UserCredentials: {
+        UserCredential: {
           where: {
             isActive: true,
           },
@@ -91,20 +91,20 @@ export class AuthService {
       },
     });
 
-    if (existingUser && existingUser.UserCredentials.length > 0) {
+    if (existingUser && existingUser.UserCredential.length > 0) {
       throw new BadRequestException('Account already exists');
     } else if (
       existingUser &&
       existingUser?.id &&
-      existingUser?.UserCredentials.length === 0
+      existingUser?.UserCredential.length === 0
     ) {
       const hashedPassword = await bcryptHash(password, 10);
 
-      const user = await this.prisma.userCredentials.create({
+      const user = await this.prisma.userCredential.create({
         data: {
           password: hashedPassword,
           isActive: true,
-          user: {
+          User: {
             connect: { id: existingUser.id },
           },
         },
@@ -119,10 +119,10 @@ export class AuthService {
     }else{
       const hashedPassword = await bcryptHash(password, 10);
 
-      const user = await this.prisma.users.create({
+      const user = await this.prisma.user.create({
         data: {
           email: email,
-          UserCredentials: {
+          UserCredential: {
             create: {
               password: hashedPassword,
               isActive: true,

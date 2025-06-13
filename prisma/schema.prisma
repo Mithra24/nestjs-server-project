@@ -15,28 +15,54 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Users {
-  id              String            @id @default(cuid()) @map("user_id") @db.VarChar(25)
-  email           String            @unique @db.VarChar(255)
-  emailVerified   DateTime?         @db.Timestamp(6)
-  name            String?           @db.VarChar(255)
-  image           String?           @db.VarChar(255)
-  createdAt       DateTime          @default(now()) @db.Timestamp(6)
-  updatedAt       DateTime          @default(now()) @updatedAt @db.Timestamp(6)
-  mobile          String?           @db.VarChar(20)
-  UserCredentials UserCredentials[]
+model User {
+  id                           String                         @id @default(cuid()) @map("user_id") @db.VarChar(25)
+  email                        String                         @unique @db.VarChar(255)
+  emailVerified                DateTime?                      @db.Timestamp(6)
+  name                         String?                        @db.VarChar(255)
+  image                        String?                        @db.VarChar(255)
+  createdAt                    DateTime                       @default(now()) @db.Timestamp(6)
+  updatedAt                    DateTime                       @default(now()) @updatedAt @db.Timestamp(6)
+  mobile                       String?                        @db.VarChar(20)
+  UserCredential               UserCredential[]
+  UserStripeSubscriptionId     UserStripeSubscriptionId[]
+  UserRevenueCatSubscriptionId UserRevenueCatSubscriptionId[]
 
   @@map("Users")
 }
 
-model UserCredentials {
+model UserCredential {
   id        String    @id @default(cuid()) @map("user_password_id") @db.VarChar(25)
   userId    String    @map("user_id") @db.VarChar(25)
   password  String    @map("password") @db.VarChar(255)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
   isActive  Boolean
-  user      Users     @relation(fields: [userId], references: [id])
+  User      User      @relation(fields: [userId], references: [id])
 
   @@map("UserCredentials")
+}
+
+model UserStripeSubscriptionId {
+  id             String    @id @default(cuid()) @map("user_stripe_subscription_id") @db.VarChar(25)
+  userId         String    @map("user_id") @db.VarChar(25)
+  subscriptionId String    @map("subscription_id")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+  isActive       Boolean
+  User           User      @relation(fields: [userId], references: [id])
+
+  @@map("UserStripeSubscriptionIds")
+}
+
+model UserRevenueCatSubscriptionId {
+  id                        String    @id @default(cuid()) @map("user_revenue_cat_subscription_id") @db.VarChar(25)
+  userId                    String    @map("user_id") @db.VarChar(25)
+  subscriptionId            String    @map("subscription_id")
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                 DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+  carriesActiveSubscription Boolean
+  User                      User      @relation(fields: [userId], references: [id])
+
+  @@map("UserRevenueCatSubscriptionIds")
 }
