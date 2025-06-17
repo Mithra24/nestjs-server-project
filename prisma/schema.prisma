@@ -28,6 +28,7 @@ model User {
   UserStripeSubscriptionId     UserStripeSubscriptionId[]
   UserRevenueCatSubscriptionId UserRevenueCatSubscriptionId[]
   AppPlans                     AppPlans[]
+  Projects                     Projects[]
 
   @@map("Users")
 }
@@ -78,10 +79,13 @@ model UserRevenueCatSubscriptionId {
 }
 
 model Projects {
-  id       String     @id @default(cuid()) @map("project_id") @db.VarChar(25)
-  appName  String     @map("app_name") @db.VarChar(255)
-  bundleId String     @map("bundle_id") @db.VarChar(255)
-  isDelete Boolean    @default(false) @map("is_delete")
+  id        String   @id @default(cuid()) @map("project_id") @db.VarChar(25)
+  appName   String   @map("app_name") @db.VarChar(255)
+  bundleId  String   @map("bundle_id") @db.VarChar(255)
+  isDelete  Boolean  @default(false) @map("is_delete")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  createdBy String   @map("created_by") @db.VarChar(25)
+  User     User       @relation(fields: [createdBy], references: [id])
   AppPlans AppPlans[]
 
   @@map("Projects")
