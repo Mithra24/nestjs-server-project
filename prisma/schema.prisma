@@ -19,16 +19,26 @@ model User {
   id                           String                         @id @default(cuid()) @map("user_id") @db.VarChar(25)
   email                        String                         @unique @db.VarChar(255)
   mobile                       String?                        @db.VarChar(20)
-  emailVerified                DateTime?                      @db.Timestamp(6) @map("email_verified")
+  emailVerified                DateTime?                      @map("email_verified") @db.Timestamp(6)
   name                         String?                        @db.VarChar(255)
   image                        String?                        @db.VarChar(255)
-  createdAt                    DateTime                       @default(now()) @db.Timestamp(6) @map("created_at")
-  updatedAt                    DateTime?                       @db.Timestamp(6) @map("updated_at")
+  createdAt                    DateTime                       @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                    DateTime?                      @map("updated_at") @db.Timestamp(6)
   UserCredential               UserCredential[]
   UserStripeSubscriptionId     UserStripeSubscriptionId[]
   UserRevenueCatSubscriptionId UserRevenueCatSubscriptionId[]
+  AppPlans                     AppPlans[]
 
   @@map("Users")
+}
+
+model UserAccessPrivileges {
+  id          String    @id @default(cuid()) @map("user_access_privileges") @db.VarChar(25)
+  createPlans Boolean   @default(false) @map("create_plans")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime? @map("updated_at") @db.Timestamp(6)
+
+  @@map("UserAccessPrivileges")
 }
 
 model UserCredential {
@@ -65,4 +75,32 @@ model UserRevenueCatSubscriptionId {
   User                      User      @relation(fields: [userId], references: [id])
 
   @@map("UserRevenueCatSubscriptionIds")
+}
+
+model Projects {
+  id       String     @id @default(cuid()) @map("project_id") @db.VarChar(25)
+  appName  String     @map("app_name") @db.VarChar(255)
+  bundleId String     @map("bundle_id") @db.VarChar(255)
+  AppPlans AppPlans[]
+
+  @@map("Projects")
+}
+
+model AppPlans {
+  id          String    @id @default(cuid()) @map("app_plan_id") @db.VarChar(25)
+  projectId   String    @map("project_id") @db.VarChar(25)
+  name        String    @map("name") @db.VarChar(255)
+  description String?   @map("description") @db.VarChar(255)
+  price       Float     @map("price")
+  currency    String    @map("currency") @db.VarChar(10)
+  trailPeriod Int?      @map("trail_period") @db.Integer
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  createdBy   String    @map("created_by") @db.VarChar(25)
+  updatedBy   String?   @map("updated_by") @db.VarChar(25)
+  updatedAt   DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+  isActive    Boolean   @default(true) @map("is_active")
+  User        User      @relation(fields: [createdBy], references: [id])
+  Projects    Projects  @relation(fields: [projectId], references: [id])
+
+  @@map("AppPlans")
 }
