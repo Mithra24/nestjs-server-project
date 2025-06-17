@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  NotAcceptableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { AuthLoginCreateDto } from './dto/auth.dto';
@@ -27,27 +28,19 @@ export class AuthService {
 
     const userData = await this.prisma.userCredential.findFirst({
       where: {
-        isActive: true,
         User: {
           email: email,
         },
+        isActive: true,
       },
       select: {
-        id: true,
+        userId: true,
         password: true,
       },
     });
 
-    if (!userData) {
-      return { accessToken: null, isAccountCreated: false };
-    }
-
-    if (!userData.password) {
-      return {
-        accessToken: null,
-        isAccountCreated: true,
-        isPasswordCreated: false,
-      };
+    if (!userData || !userData.password) {
+      throw new NotAcceptableException('No account exits for this user');
     }
 
     const isValidPassword = await bcryptCompare(password, userData?.password);
@@ -55,7 +48,7 @@ export class AuthService {
     if (!isValidPassword) {
       throw new UnauthorizedException('Invalid credentials');
     } else {
-      const token = await this.tokenService.createToken(userData.id);
+      const token = await this.tokenService.createToken(userData.userId);
       return {
         accessToken: token.accessToken,
       };
@@ -116,7 +109,7 @@ export class AuthService {
         accessToken: token.accessToken,
         isAccountCreated: false,
       };
-    }else{
+    } else {
       const hashedPassword = await bcryptHash(password, 10);
 
       const user = await this.prisma.user.create({
