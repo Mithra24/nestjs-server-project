@@ -1,13 +1,50 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Post,
+  Req,
+} from '@nestjs/common';
 import { AppProjectsService } from './app-projects.service';
-import { CreateProjectsDto } from './dto/app-projects.dto';
+import { CreateProjectsDto, DeleteProjectsDto } from './dto/app-projects.dto';
+import { UserIdService } from 'src/auth/core/user-id.services';
+import { Request } from 'express';
 
 @Controller('projects')
 export class AppProjectsController {
-  constructor(private readonly appProjectsService: AppProjectsService) {}
+  constructor(
+    private readonly appProjectsService: AppProjectsService,
+    private readonly userIdService: UserIdService,
+  ) {}
 
   @Post('create')
-  async createProjects(@Body() createProjectsDto:CreateProjectsDto) {
-    return this.appProjectsService.createProjects(createProjectsDto)
+  async createProjects(
+    @Req() req: Request,
+    @Body() createProjectsDto: CreateProjectsDto,
+  ) {
+    const userId = await this.userIdService.extractUserId(req);
+
+    if (userId) {
+      return this.appProjectsService.createProjects(createProjectsDto, userId);
+    } else {
+      throw new BadRequestException('Invalid Authorization');
+    }
+  }
+
+  @Delete('delete')
+  async deleteProjects(
+    @Req() req: Request,
+    @Body() deleteProjectsDto: DeleteProjectsDto,
+  ) {
+    const userId = await this.userIdService.extractUserId(req);
+
+    return this.appProjectsService.deleteProjects(deleteProjectsDto, userId);
+  }
+
+  @Get('fetch')
+  async fetchProjects() {
+    return this.appProjectsService.fetchProjects();
   }
 }

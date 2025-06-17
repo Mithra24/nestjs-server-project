@@ -12,8 +12,6 @@ export class UserIdService {
     // Extract the token
     const token = this.tokenService.extractTokenfromRequest(req);
 
-    console.log('Extracted token:', token);
-
     if (!token) {
       throw new BadRequestException('Authorization not found');
     } else {
