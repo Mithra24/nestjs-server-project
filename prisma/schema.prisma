@@ -18,12 +18,12 @@ datasource db {
 model User {
   id                           String                         @id @default(cuid()) @map("user_id") @db.VarChar(25)
   email                        String                         @unique @db.VarChar(255)
-  emailVerified                DateTime?                      @db.Timestamp(6)
+  mobile                       String?                        @db.VarChar(20)
+  emailVerified                DateTime?                      @db.Timestamp(6) @map("email_verified")
   name                         String?                        @db.VarChar(255)
   image                        String?                        @db.VarChar(255)
-  createdAt                    DateTime                       @default(now()) @db.Timestamp(6)
-  updatedAt                    DateTime                       @default(now()) @updatedAt @db.Timestamp(6)
-  mobile                       String?                        @db.VarChar(20)
+  createdAt                    DateTime                       @default(now()) @db.Timestamp(6) @map("created_at")
+  updatedAt                    DateTime?                       @db.Timestamp(6) @map("updated_at")
   UserCredential               UserCredential[]
   UserStripeSubscriptionId     UserStripeSubscriptionId[]
   UserRevenueCatSubscriptionId UserRevenueCatSubscriptionId[]
