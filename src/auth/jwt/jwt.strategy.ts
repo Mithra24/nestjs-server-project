@@ -5,6 +5,13 @@ import { Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { TokenService } from '../core/token.service';
 
+export interface PostValidationData {
+  sub: string;
+  issuedAt: Date;
+  iat: number;
+  exp: number;
+}
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
@@ -21,22 +28,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: {
-    sub: string;
-    jti: string;
-  }): Promise<any> {
-    // Validate the token using your token service
-    const isValidToken = await this.tokenService.validateToken(payload.jti);
-
-    if (!isValidToken) {
-      throw new UnauthorizedException('Invalid token');
-    }
+  async validate(req: Request): Promise<any> {
+    const validatedData: PostValidationData =
+      req as unknown as PostValidationData;
 
     // Return user object that will be attached to request.user
     return {
-      userId: payload.sub,
-      tokenId: payload.jti,
-      // Add any other user properties you need
+      userId: validatedData.sub,
     };
   }
 }
