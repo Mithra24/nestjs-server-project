@@ -8,6 +8,7 @@ import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StripeModule } from './stripe/stripe.module';
 import { PlansModule } from './plans/plans.module';
+import { AppProjectsModule } from './app-projects/app-projects.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { PlansModule } from './plans/plans.module';
     PrismaModule,
     StripeModule,
     PlansModule,
+    AppProjectsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
