@@ -81,6 +81,7 @@ model Projects {
   id       String     @id @default(cuid()) @map("project_id") @db.VarChar(25)
   appName  String     @map("app_name") @db.VarChar(255)
   bundleId String     @map("bundle_id") @db.VarChar(255)
+  isDelete Boolean    @default(false) @map("is_delete")
   AppPlans AppPlans[]
 
   @@map("Projects")
