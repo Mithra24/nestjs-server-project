@@ -17,11 +17,10 @@ export class TokenService {
   ) {}
 
   async createToken(userId: string) {
-    const authKeyJti = cuid();
+    
 
     const payload = {
       sub: userId,
-      jti: authKeyJti,
       issuedAt: new Date().toISOString(),
     };
 
