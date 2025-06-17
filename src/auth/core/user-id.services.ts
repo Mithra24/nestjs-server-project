@@ -12,12 +12,13 @@ export class UserIdService {
     // Extract the token
     const token = this.tokenService.extractTokenfromRequest(req);
 
+    console.log('Extracted token:', token);
+
     if (!token) {
       throw new BadRequestException('Authorization not found');
     } else {
       try {
-        // Decode the token using JWT secret (replace 'your-secret-key' with your actual secret)
-        const decodedData =  this.tokenService.validateToken(token);
+        const decodedData = this.tokenService.validateToken(token);
 
         // Ensure 'sub' (subject/userId) is present
         if (!decodedData || !decodedData.userId) {
@@ -27,7 +28,7 @@ export class UserIdService {
         // Return the user ID (commonly stored in 'sub')
         return decodedData.userId;
       } catch (error) {
-        throw new BadRequestException('Invalid or expired token');
+        throw new BadRequestException('Invalid or expired token', error);
       }
     }
   }

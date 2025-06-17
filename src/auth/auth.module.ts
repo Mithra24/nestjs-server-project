@@ -7,7 +7,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GlobalAuthGuard } from './core/global-auth.guard';
 import { UserIdService } from './core/user-id.services';
 import { TokenService } from './core/token.service';
-import { ACGuard, AccessControlModule, RolesBuilder } from 'nest-access-control';
+import {
+  ACGuard,
+  AccessControlModule,
+  RolesBuilder,
+} from 'nest-access-control';
 import { DefaultAuthGuard } from './jwt/core/default-auth.guard';
 import { AuthController } from './auth.controller';
 import { JwtModule } from '@nestjs/jwt';
@@ -17,32 +21,25 @@ const roles = new RolesBuilder();
 
 roles
   .grant('user')
-    .readOwn('profile')
-    .updateOwn('profile')
+  .readOwn('profile')
+  .updateOwn('profile')
   .grant('admin')
-    .readAny('profile')
-    .updateAny('profile')
-    .deleteAny('profile')
-    .createAny('user')
-    .readAny('user')
-    .updateAny('user')
-    .deleteAny('user');
+  .readAny('profile')
+  .updateAny('profile')
+  .deleteAny('profile')
+  .createAny('user')
+  .readAny('user')
+  .updateAny('user')
+  .deleteAny('user');
 
 @Module({
   imports: [
-    // forwardRef(() => UserModule),
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET_KEY'),
-        signOptions: {
-          expiresIn: parseInt(
-            configService.get<string>('AUTH_TOKEN_EXPIRATION') || '600',
-            10,
-          ),
-        },
       }),
     }),
     PrismaModule,

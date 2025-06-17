@@ -16,8 +16,6 @@ export class TokenService {
   ) {}
 
   async createToken(userId: string) {
-    
-
     const payload = {
       sub: userId,
       issuedAt: new Date().toISOString(),
@@ -30,14 +28,13 @@ export class TokenService {
     };
   }
 
-  validateToken(
-    token: string,
-  ): { userId: string; jti: string; issuedAt: string } {
+  validateToken(token: string): { userId: string; issuedAt: string } {
     try {
-      const decoded = this.jwtService.verify(token);
+      const decoded = this.jwtService.verify(token, {
+        secret: this.configService.get<string>('JWT_SECRET_KEY'),
+      });
       return {
         userId: decoded.sub,
-        jti: decoded.jti,
         issuedAt: decoded.issuedAt,
       };
     } catch (error) {
