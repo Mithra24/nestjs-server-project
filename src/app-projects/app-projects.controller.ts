@@ -8,7 +8,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { AppProjectsService } from './app-projects.service';
-import { CreateProjectsDto, DeleteProjectsDto } from './dto/app-projects.dto';
+import { CreateProjectsDto, DeleteProjectsDto, UpdateProjectsDto } from './dto/app-projects.dto';
 import { UserIdService } from 'src/auth/core/user-id.services';
 import { Request } from 'express';
 
@@ -39,12 +39,28 @@ export class AppProjectsController {
     @Body() deleteProjectsDto: DeleteProjectsDto,
   ) {
     const userId = await this.userIdService.extractUserId(req);
-
-    return this.appProjectsService.deleteProjects(deleteProjectsDto, userId);
+    if(userId){
+      return this.appProjectsService.deleteProjects(deleteProjectsDto, userId);
+    }
+    else{
+      throw new BadRequestException('something went wrong');
+    }
+    
   }
 
   @Get('fetch')
   async fetchProjects() {
     return this.appProjectsService.fetchProjects();
+  }
+
+  @Post('update')
+  async updateProjects( @Req() req: Request,@Body() updateProjectsDto:UpdateProjectsDto){
+    const userId = await this.userIdService.extractUserId(req);
+    if(userId){
+      return this.appProjectsService.updateProjectDetails(updateProjectsDto, userId);
+    }
+    else{
+      throw new BadRequestException('something wennt wrong');
+    }
   }
 }
