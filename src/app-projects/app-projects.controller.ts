@@ -60,7 +60,7 @@ export class AppProjectsController {
       return this.appProjectsService.updateProjectDetails(updateProjectsDto, userId);
     }
     else{
-      throw new BadRequestException('something wennt wrong');
+      throw new BadRequestException('something went wrong');
     }
   }
 }
