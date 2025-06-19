@@ -9,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { StripeModule } from './stripe/stripe.module';
 import { PlansModule } from './plans/plans.module';
 import { AppProjectsModule } from './app-projects/app-projects.module';
+import { RevenueCatModule } from './revenue-cat/revenue-cat.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { AppProjectsModule } from './app-projects/app-projects.module';
     StripeModule,
     PlansModule,
     AppProjectsModule,
+    RevenueCatModule,
   ],
   controllers: [AppController],
   providers: [AppService],
