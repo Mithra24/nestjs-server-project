@@ -29,6 +29,7 @@ model User {
   UserRevenueCatSubscriptionId UserRevenueCatSubscriptionId[]
   AppPlans                     AppPlans[]
   Projects                     Projects[]
+  UserRevenueCatRelationships  UserRevenueCatRelationships[]
 
   @@map("Users")
 }
@@ -110,4 +111,18 @@ model AppPlans {
   Projects    Projects  @relation(fields: [projectId], references: [id])
 
   @@map("AppPlans")
+}
+
+model UserRevenueCatRelationships {
+  id                  String    @id @default(cuid()) @map("user_revenue_cat_id") @db.VarChar(25)
+  userId              String    @map("user_id") @db.VarChar(25)
+  revenueCatUserId    String    @map("reveneue_cat_user_id") @db.VarChar(255)
+  carriesSubscription Boolean   @default(false) @map("carries_subcription")
+  isDeregistered      Boolean   @default(false) @map("is_deregistered")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  User User @relation(fields: [userId], references: [id])
+
+  @@map("UserRevenueCatRelationships")
 }
