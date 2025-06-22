@@ -30,6 +30,7 @@ model User {
   AppPlans                     AppPlans[]
   Projects                     Projects[]
   UserRevenueCatRelationships  UserRevenueCatRelationships[]
+  UserAccountResetTokens       UserAccountResetTokens[]
 
   @@map("Users")
 }
@@ -53,6 +54,17 @@ model UserCredential {
   User      User      @relation(fields: [userId], references: [id])
 
   @@map("UserCredentials")
+}
+
+model UserAccountResetTokens {
+  id         String    @id @default(cuid()) @map("user_account_reset_token_id") @db.VarChar(25)
+  userId     String    @map("user_id") @db.VarChar(25)
+  isRedeemed Boolean   @default(false) @map("is_redeemed")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt  DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+  User       User      @relation(fields: [userId], references: [id])
+
+  @@map("UserAccountResetTokens")
 }
 
 model UserStripeSubscriptionId {
