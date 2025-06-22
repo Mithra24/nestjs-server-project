@@ -10,6 +10,7 @@ import { StripeModule } from './stripe/stripe.module';
 import { PlansModule } from './plans/plans.module';
 import { AppProjectsModule } from './app-projects/app-projects.module';
 import { RevenueCatModule } from './revenue-cat/revenue-cat.module';
+import { ExternalServicesModule } from './external-services/external-services.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { RevenueCatModule } from './revenue-cat/revenue-cat.module';
     PlansModule,
     AppProjectsModule,
     RevenueCatModule,
+    ExternalServicesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
