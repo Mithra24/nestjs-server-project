@@ -4,16 +4,23 @@ import {
   NotAcceptableException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { AuthLoginCreateDto } from './dto/auth.dto';
+import {
+  AuthLoginCreateDto,
+  ProcessPasswordResetDto,
+  RequestPasswordResetDto,
+} from './dto/auth.dto';
 import { hash as bcryptHash, compare as bcryptCompare } from 'bcrypt';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { TokenService } from './core/token.service';
+import cuid from 'cuid';
+import { AzureEmailService } from 'src/external-services/azure-email.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokenService: TokenService,
+    private readonly azureEmailService: AzureEmailService,
   ) {}
   async login(authLoginCreateDto: AuthLoginCreateDto): Promise<{
     accessToken: string | null;
@@ -131,5 +138,134 @@ export class AuthService {
         isAccountCreated: true,
       };
     }
+  }
+
+  async requestPasswordReset(
+    requestPasswordResetDto: RequestPasswordResetDto,
+  ): Promise<{
+    message: string;
+  }> {
+    const { email } = requestPasswordResetDto;
+
+    if (!email) {
+      throw new BadRequestException('Email is required');
+    }
+
+    const user = await this.prisma.user.findFirst({
+      where: {
+        email: email,
+      },
+      select: {
+        id: true,
+        UserCredential: {
+          where: {
+            isActive: true,
+          },
+          select: {
+            id: true,
+          },
+        },
+      },
+    });
+
+    if (!user || user.UserCredential.length === 0) {
+      throw new NotAcceptableException('No account exists for this user');
+    }
+
+    const resetToken = cuid();
+
+    const transactionDate = new Date();
+
+    await this.prisma.$transaction(async () => {
+      await this.prisma.userAccountResetTokens.updateMany({
+        where: {
+          userId: user.id,
+        },
+        data: {
+          isRedeemed: true,
+          updatedAt: transactionDate,
+        },
+      });
+
+      await this.prisma.userAccountResetTokens.create({
+        data: {
+          id: resetToken,
+          userId: user.id,
+          isRedeemed: false,
+          createdAt: transactionDate,
+        },
+      });
+    });
+
+    await this.azureEmailService.sendResetEmail(email, resetToken);
+
+    return {
+      message:
+        'Password reset email sent successfully. Please check your inbox.',
+    };
+  }
+  async processPasswordReset(processPasswordResetDto: ProcessPasswordResetDto) {
+    const { resetToken, password } = processPasswordResetDto;
+
+    if (!resetToken || !password) {
+      throw new BadRequestException('Reset token and password are required');
+    }
+
+    const userResetToken = await this.prisma.userAccountResetTokens.findFirst({
+      where: {
+        id: resetToken,
+        isRedeemed: false,
+      },
+      select: {
+        userId: true,
+      },
+    });
+
+    if (!userResetToken) {
+      throw new NotAcceptableException('Invalid or expired reset token');
+    }
+
+    const hashedPassword = await bcryptHash(password, 10);
+
+    const transactionDate = new Date();
+    await this.prisma.$transaction(async () => {
+      await this.prisma.userCredential.updateMany({
+        where: {
+          userId: userResetToken.userId,
+        },
+        data: {
+          isActive: false,
+          updatedAt: transactionDate,
+        },
+      });
+
+      await Promise.all([
+        this.prisma.userAccountResetTokens.update({
+          where: {
+            id: resetToken,
+          },
+          data: {
+            isRedeemed: true,
+            updatedAt: transactionDate,
+          },
+        }),
+
+        this.prisma.userCredential.create({
+          data: {
+            password: hashedPassword,
+            isActive: true,
+            createdAt: transactionDate,
+            User: {
+              connect: { id: userResetToken.userId },
+            },
+          },
+        }),
+      ]);
+    });
+
+    return {
+      message:
+        'Password reset successfully. You can now log in with your new password.',
+    };
   }
 }

@@ -1,6 +1,10 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { AuthLoginCreateDto } from './dto/auth.dto';
+import {
+  AuthLoginCreateDto,
+  ProcessPasswordResetDto,
+  RequestPasswordResetDto,
+} from './dto/auth.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -14,5 +18,21 @@ export class AuthController {
   @Post('createAccount')
   async createAccount(@Body() authLoginCreateDto: AuthLoginCreateDto) {
     return this.authService.createAccount(authLoginCreateDto);
+  }
+
+  @Post('request-password-reset')
+  async requestPasswordReset(
+    @Body() requestPasswordResetDto: RequestPasswordResetDto,
+  ) {
+    return this.authService.requestPasswordReset(requestPasswordResetDto);
+  }
+
+  @Patch('request-password-reset')
+  async processPasswordReset(
+    @Body() processPasswordResetDto: ProcessPasswordResetDto,
+  ) {
+    return this.authService.processPasswordReset(
+      processPasswordResetDto,
+    );
   }
 }

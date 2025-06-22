@@ -1,16 +1,19 @@
 import { EmailClient, EmailMessage } from '@azure/communication-email';
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AzureEmailService {
   private emailClient: EmailClient;
 
-  constructor() {
-    const connectionString = process.env.AZURE_COMMUNICATION_CONNECTION_STRING;
+  constructor(private readonly configService: ConfigService) {
+    const connectionString = configService.get<string>(
+      'AZURE_COMMUNICATION_CONNECTION_STRING',
+    );
 
     if (!connectionString) {
       throw new Error(
-        'Azure Communication Service connection string is not set',
+        'AZURE_COMMUNICATION_CONNECTION_STRING is not set',
       );
     }
 

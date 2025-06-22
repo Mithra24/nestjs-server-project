@@ -15,6 +15,7 @@ import {
 import { DefaultAuthGuard } from './jwt/core/default-auth.guard';
 import { AuthController } from './auth.controller';
 import { JwtModule } from '@nestjs/jwt';
+import { AzureEmailService } from 'src/external-services/azure-email.service';
 
 // Define roles as a plain object or use the correct RolesBuilder pattern
 const roles = new RolesBuilder();
@@ -54,6 +55,7 @@ roles
     GlobalAuthGuard,
     ACGuard,
     DefaultAuthGuard,
+    AzureEmailService,
   ],
   controllers: [AuthController],
   exports: [
