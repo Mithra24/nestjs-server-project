@@ -31,6 +31,7 @@ model User {
   Projects                     Projects[]
   UserRevenueCatRelationships  UserRevenueCatRelationships[]
   UserAccountResetTokens       UserAccountResetTokens[]
+  UserRevenueCatAccount        UserRevenueCatAccount[]
 
   @@map("Users")
 }
@@ -77,6 +78,18 @@ model UserStripeSubscriptionId {
   User           User      @relation(fields: [userId], references: [id])
 
   @@map("UserStripeSubscriptionIds")
+}
+
+model UserRevenueCatAccount {
+  id                        String    @id @default(cuid()) @map("user_revenue_cat_subscription_id") @db.VarChar(25)
+  userId                    String    @map("user_id") @db.VarChar(25)
+  customerId                String    @map("customer_id")
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                 DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+  carriesActiveSubscription Boolean
+  User                      User      @relation(fields: [userId], references: [id])
+
+  @@map("UserRevenueCatAccounts")
 }
 
 model UserRevenueCatSubscriptionId {
