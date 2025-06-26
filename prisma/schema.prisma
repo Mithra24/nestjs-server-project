@@ -31,7 +31,6 @@ model User {
   Projects                     Projects[]
   UserRevenueCatRelationships  UserRevenueCatRelationships[]
   UserAccountResetTokens       UserAccountResetTokens[]
-  UserRevenueCatAccount        UserRevenueCatAccount[]
 
   @@map("Users")
 }
@@ -80,18 +79,6 @@ model UserStripeSubscriptionId {
   @@map("UserStripeSubscriptionIds")
 }
 
-model UserRevenueCatAccount {
-  id                        String    @id @default(cuid()) @map("user_revenue_cat_subscription_id") @db.VarChar(25)
-  userId                    String    @map("user_id") @db.VarChar(25)
-  customerId                String    @map("customer_id")
-  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt                 DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
-  carriesActiveSubscription Boolean
-  User                      User      @relation(fields: [userId], references: [id])
-
-  @@map("UserRevenueCatAccounts")
-}
-
 model UserRevenueCatSubscriptionId {
   id                        String    @id @default(cuid()) @map("user_revenue_cat_subscription_id") @db.VarChar(25)
   userId                    String    @map("user_id") @db.VarChar(25)
@@ -102,6 +89,20 @@ model UserRevenueCatSubscriptionId {
   User                      User      @relation(fields: [userId], references: [id])
 
   @@map("UserRevenueCatSubscriptionIds")
+}
+
+model UserRevenueCatRelationships {
+  id                  String    @id @default(cuid()) @map("user_revenue_cat_id") @db.VarChar(25)
+  userId              String    @map("user_id") @db.VarChar(25)
+  customerId          String    @map("customer_Id") @db.VarChar(255)
+  carriesSubscription Boolean   @default(false) @map("carries_subcription")
+  isDeregistered      Boolean   @default(false) @map("is_deregistered")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  User User @relation(fields: [userId], references: [id])
+
+  @@map("UserRevenueCatRelationships")
 }
 
 model Projects {
@@ -137,18 +138,4 @@ model AppPlans {
   Projects    Projects  @relation(fields: [projectId], references: [id])
 
   @@map("AppPlans")
-}
-
-model UserRevenueCatRelationships {
-  id                  String    @id @default(cuid()) @map("user_revenue_cat_id") @db.VarChar(25)
-  userId              String    @map("user_id") @db.VarChar(25)
-  revenueCatUserId    String    @map("reveneue_cat_user_id") @db.VarChar(255)
-  carriesSubscription Boolean   @default(false) @map("carries_subcription")
-  isDeregistered      Boolean   @default(false) @map("is_deregistered")
-  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt           DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
-
-  User User @relation(fields: [userId], references: [id])
-
-  @@map("UserRevenueCatRelationships")
 }
