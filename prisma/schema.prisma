@@ -99,6 +99,8 @@ model UserRevenueCatSubscriptionData {
   subscriptionId               String   @map("subscription_id")
   autoRenewalStatus            String   @map("auto_renewal_status")
   productId                    String   @map("product_id")
+  status                       String   @map("subscription_status")
+  store                        String   @map("store")
   storeSubscriptionIdentifier  String   @map("store_subscription_identifier")
   currentPeriodStartsAt        DateTime @map("current_period_starts_at") @db.Timestamp(6)
   currentPeriodEndsAt          DateTime @map("current_period_ends_at") @db.Timestamp(6)
