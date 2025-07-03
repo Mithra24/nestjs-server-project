@@ -22,10 +22,10 @@ export class AppProjectsService {
   ): Promise<{
     message: 'success' | 'failture';
   }> {
-    const { appName, bundleId } = createProjectsDto;
+    const { appName, bundleId , revenuecatProjectId} = createProjectsDto;
 
-    if (!appName || !bundleId) {
-      throw new BadRequestException('AppName and BundleId are required');
+    if (!appName || !bundleId || !revenuecatProjectId) {
+      throw new BadRequestException('AppName,revenuecatProjectId and BundleId are required');
     }
 
     const allProject = await this.prisma.projects.findMany({
@@ -47,6 +47,7 @@ export class AppProjectsService {
         appName: appName,
         bundleId: bundleId,
         createdBy: userId,
+        revenueCatProjectId:revenuecatProjectId
       },
     });
 

@@ -5,22 +5,28 @@ export class CreateProjectsDto {
   @IsNotEmpty({ message: 'appName is required' })
   appName!: string;
 
-  @IsString({ message: 'Description must be a string' })
-  @IsNotEmpty({ message: 'Description is required' })
+  @IsString({ message: 'bundleId must be a string' })
+  @IsNotEmpty({ message: 'bundleId is required' })
   bundleId!: string;
+
+  @IsString({ message: 'revenuecatProjectId must be a string' })
+  @IsNotEmpty({ message: 'revenuecatProjectId is required' })
+  revenuecatProjectId!: string;
+
+
+
 }
 
-export class DeleteProjectsDto{
+export class DeleteProjectsDto {
   @IsString({ message: 'id must be a string' })
-  @IsNotEmpty({message: 'id should be not be empty'})
+  @IsNotEmpty({ message: 'id should be not be empty' })
   id!: string;
 }
 
-
-export class UpdateProjectsDto{
-  @IsString({message: 'project id should be a string'})
-  @IsNotEmpty({message: 'project id should be not be empty'})
-  projectId!:string;
+export class UpdateProjectsDto {
+  @IsString({ message: 'project id should be a string' })
+  @IsNotEmpty({ message: 'project id should be not be empty' })
+  projectId!: string;
 
   @IsString({ message: 'projectName shhould be string' })
   @IsOptional({ message: 'projectName should not be empty' })

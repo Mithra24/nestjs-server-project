@@ -12,15 +12,15 @@ import {
 import { hash as bcryptHash, compare as bcryptCompare } from 'bcrypt';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { TokenService } from './core/token.service';
-import cuid from 'cuid';
-import { AzureEmailService } from 'src/external-services/azure-email.service';
+import * as cuid from 'cuid';
+import { AwsEmailServices } from 'src/external-services/aws-mail.services';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokenService: TokenService,
-    private readonly azureEmailService: AzureEmailService,
+    private readonly awsEmailService:AwsEmailServices
   ) {}
   async login(authLoginCreateDto: AuthLoginCreateDto): Promise<{
     accessToken: string | null;
@@ -197,7 +197,11 @@ export class AuthService {
       });
     });
 
-    await this.azureEmailService.sendResetEmail(email, resetToken);
+    // await this.azureEmailService.sendResetEmail(email, resetToken);
+
+    await this.awsEmailService.sendEmail(email,resetToken);
+
+    
 
     return {
       message:
