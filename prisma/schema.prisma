@@ -19,7 +19,7 @@ model User {
   id                          String                        @id @default(cuid()) @map("user_id") @db.VarChar(25)
   email                       String                        @unique @db.VarChar(255)
   mobile                      String?                       @db.VarChar(20)
-  emailVerified               DateTime?                     @map("email_verified") @db.Timestamp(6)
+  isEmailVerified             Boolean                       @default(false) @map("is_email_verified")
   name                        String?                       @db.VarChar(255)
   image                       String?                       @db.VarChar(255)
   createdAt                   DateTime                      @default(now()) @map("created_at") @db.Timestamp(6)

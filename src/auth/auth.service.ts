@@ -20,10 +20,11 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokenService: TokenService,
-    private readonly awsEmailService:AwsEmailServices
+    private readonly awsEmailService: AwsEmailServices,
   ) {}
   async login(authLoginCreateDto: AuthLoginCreateDto): Promise<{
     accessToken: string | null;
+    isAccountPendingVerification: boolean;
     isAccountCreated?: boolean;
     isPasswordCreated?: boolean;
   }> {
@@ -43,6 +44,11 @@ export class AuthService {
       select: {
         userId: true,
         password: true,
+        User: {
+          select: {
+            isEmailVerified: true,
+          },
+        },
       },
     });
 
@@ -58,6 +64,7 @@ export class AuthService {
       const token = await this.tokenService.createToken(userData.userId);
       return {
         accessToken: token.accessToken,
+        isAccountPendingVerification: userData?.User?.isEmailVerified,
       };
     }
   }
@@ -65,6 +72,7 @@ export class AuthService {
   async createAccount(authLoginCreateDto: AuthLoginCreateDto): Promise<{
     message: string;
     accessToken: string;
+    isAccountPendingVerification: boolean;
     isAccountCreated?: boolean;
   }> {
     const { email, password } = authLoginCreateDto;
@@ -79,6 +87,7 @@ export class AuthService {
       },
       select: {
         id: true,
+        isEmailVerified: true,
         UserCredential: {
           where: {
             isActive: true,
@@ -114,6 +123,7 @@ export class AuthService {
       return {
         message: 'success',
         accessToken: token.accessToken,
+        isAccountPendingVerification: existingUser.isEmailVerified,
         isAccountCreated: false,
       };
     } else {
@@ -136,6 +146,7 @@ export class AuthService {
         message: 'success',
         accessToken: token.accessToken,
         isAccountCreated: true,
+        isAccountPendingVerification: user.isEmailVerified,
       };
     }
   }
@@ -199,9 +210,7 @@ export class AuthService {
 
     // await this.azureEmailService.sendResetEmail(email, resetToken);
 
-    await this.awsEmailService.sendEmail(email,resetToken);
-
-    
+    await this.awsEmailService.sendEmail(email, resetToken);
 
     return {
       message:
