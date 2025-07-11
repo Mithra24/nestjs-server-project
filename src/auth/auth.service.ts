@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  InternalServerErrorException,
   NotAcceptableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -64,7 +65,7 @@ export class AuthService {
       const token = await this.tokenService.createToken(userData.userId);
       return {
         accessToken: token.accessToken,
-        isAccountPendingVerification: userData?.User?.isEmailVerified,
+        isAccountPendingVerification: !userData?.User?.isEmailVerified,
       };
     }
   }
@@ -123,7 +124,7 @@ export class AuthService {
       return {
         message: 'success',
         accessToken: token.accessToken,
-        isAccountPendingVerification: existingUser.isEmailVerified,
+        isAccountPendingVerification: !existingUser.isEmailVerified,
         isAccountCreated: false,
       };
     } else {
@@ -146,7 +147,7 @@ export class AuthService {
         message: 'success',
         accessToken: token.accessToken,
         isAccountCreated: true,
-        isAccountPendingVerification: user.isEmailVerified,
+        isAccountPendingVerification: !user.isEmailVerified,
       };
     }
   }
@@ -280,5 +281,43 @@ export class AuthService {
       message:
         'Password reset successfully. You can now log in with your new password.',
     };
+  }
+
+  private async triggerEmailVerification(
+    userId: string,
+    email: string,
+  ): Promise<void> {
+    const token = cuid();
+
+    const transaction = await this.prisma.$transaction(async () => {
+      await this.prisma.userAccountResetTokens.updateMany({
+        where: {
+          userId: userId,
+          isRedeemed: false,
+        },
+        data: {
+          isRedeemed: true,
+        },
+      });
+
+      return await this.prisma.userAccountResetTokens.create({
+        data: {
+          id: token,
+          userId: userId,
+          isRedeemed: false,
+          createdAt: new Date(),
+        },
+      });
+    });
+
+    if (transaction) {
+      this.awsEmailService.sendVerificationEmail(email, token);
+    } else {
+      throw new InternalServerErrorException(
+        'verification mail was not sent because of some issue',
+      );
+    }
+
+    return;
   }
 }

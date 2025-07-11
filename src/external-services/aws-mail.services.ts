@@ -67,4 +67,42 @@ export class AwsEmailServices {
     const command = new SendEmailCommand(params);
     return this.sesClient.send(command);
   }
+
+  async sendVerificationEmail(
+    toEmail: string, verifactionToken: string
+  ) {
+    const params = {
+      Destination: {
+        ToAddresses: [toEmail],
+      },
+      Message: {
+        Body: {
+          Html: {
+            Charset: 'UTF-8',
+            Data: `
+                <p><strong>Hi there!</strong></p>
+                <p>Click the link below to verify your mail:</p>
+                <p><a href="https://www.tinyninza.com/verify-email?token=${verifactionToken}" target="_blank">
+                Reset your password
+                </a></p>
+                <br/>
+                
+            `,
+          },
+          Text: {
+            Charset: 'UTF-8',
+            Data: `Hi there! Click the link below to verify your account:\n\nhttps://www.tinyninza.com/verify-email?token=${verifactionToken}`,
+          },
+        },
+        Subject: {
+          Charset: 'UTF-8',
+          Data: 'Account Verification',
+        },
+      },
+      Source: this.senderMail,
+    };
+
+    const command = new SendEmailCommand(params);
+    return this.sesClient.send(command);
+  }
 }
