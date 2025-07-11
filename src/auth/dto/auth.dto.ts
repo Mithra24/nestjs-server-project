@@ -25,3 +25,9 @@ export class ProcessPasswordResetDto {
   @IsNotEmpty({ message: 'password is required' })
   password!: string;
 }
+
+export class EmailVerificationDto{
+  @IsString({ message: 'password must be a string' })
+  @IsNotEmpty({ message: 'password is required' })
+  verifyToken!: string;
+}

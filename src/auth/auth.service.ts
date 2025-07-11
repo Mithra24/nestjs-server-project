@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   AuthLoginCreateDto,
+  EmailVerificationDto,
   ProcessPasswordResetDto,
   RequestPasswordResetDto,
 } from './dto/auth.dto';
@@ -319,5 +320,60 @@ export class AuthService {
     }
 
     return;
+  }
+
+  async verifyEmail(
+    emailVerificationDto: EmailVerificationDto,
+  ): Promise<{ message: string }> {
+    const { verifyToken } = emailVerificationDto;
+
+    if (!verifyToken) {
+      throw new BadRequestException('verify token is required');
+    }
+
+    const token = await this.prisma.userAccountResetTokens.findFirst({
+      where: {
+        id: verifyToken,
+        isRedeemed: false,
+      },
+      select: {
+        userId: true,
+      },
+    });
+
+    if (!token) {
+      throw new BadRequestException('token is not valid or expired');
+    }
+
+    const verifyTransaction = await this.prisma.$transaction(async () => {
+      await Promise.all([
+        this.prisma.user.update({
+          where: {
+            id: token.userId,
+          },
+          data: {
+            isEmailVerified: true,
+          },
+        }),
+        this.prisma.userAccountResetTokens.update({
+          where: {
+            id: verifyToken,
+          },
+          data: {
+            isRedeemed: true,
+          },
+        }),
+      ]);
+
+      return true;
+    });
+
+    if (verifyTransaction) {
+      return { message: 'success' };
+    } else {
+      throw new InternalServerErrorException(
+        'verification not done still have to verify again! ',
+      );
+    }
   }
 }

@@ -2,6 +2,7 @@ import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import {
   AuthLoginCreateDto,
+  EmailVerificationDto,
   ProcessPasswordResetDto,
   RequestPasswordResetDto,
 } from './dto/auth.dto';
@@ -34,5 +35,11 @@ export class AuthController {
     return this.authService.processPasswordReset(
       processPasswordResetDto,
     );
+  }
+
+  @Post('verify-email')
+  async emailVerification(@Body() emailVerificationDto:EmailVerificationDto){
+    return this.authService.verifyEmail(emailVerificationDto);
+
   }
 }
