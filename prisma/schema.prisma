@@ -25,13 +25,22 @@ model User {
   createdAt                   DateTime                      @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt                   DateTime?                     @map("updated_at") @db.Timestamp(6)
   UserCredential              UserCredential[]
-  UserStripeSubscriptionId    UserStripeSubscriptionId[]
   AppPlans                    AppPlans[]
   Projects                    Projects[]
   UserRevenueCatRelationships UserRevenueCatRelationships[]
   UserAccountResetTokens      UserAccountResetTokens[]
 
   @@map("Users")
+}
+
+model UserSubscriptionChannel {
+  id                       String                     @id @default(cuid()) @map("user_subscription_channel_id") @db.VarChar(25)
+  subscriptionChannel      EnumSubscriptionChannel    @map("subscription_channel")
+  createdAt                DateTime                   @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                DateTime?                  @map("updated_at") @db.Timestamp(6)
+  UserStripeSubscription UserStripeSubscription[]
+
+  @@map("UserSubscriptionChannel")
 }
 
 model UserAccessPrivileges {
@@ -66,16 +75,16 @@ model UserAccountResetTokens {
   @@map("UserAccountResetTokens")
 }
 
-model UserStripeSubscriptionId {
-  id             String    @id @default(cuid()) @map("user_stripe_subscription_id") @db.VarChar(25)
-  userId         String    @map("user_id") @db.VarChar(25)
-  subscriptionId String    @map("subscription_id")
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt      DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
-  isActive       Boolean
-  User           User      @relation(fields: [userId], references: [id])
+model UserStripeSubscription {
+  id                          String                  @id @default(cuid()) @map("user_stripe_subscription_id") @db.VarChar(25)
+  userSubscriptionChannelId   String                  @map("user_subscription_channel_id") @db.VarChar(25)
+  subscriptionId              String                  @map("subscription_id")
+  createdAt                   DateTime                @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                   DateTime?               @updatedAt @map("updated_at") @db.Timestamp(6)
+  isActive                    Boolean
+  UserUserSubscriptionChannel UserSubscriptionChannel @relation(fields: [userSubscriptionChannelId], references: [id])
 
-  @@map("UserStripeSubscriptionIds")
+  @@map("UserStripeSubscription")
 }
 
 model UserRevenueCatRelationships {
@@ -160,4 +169,10 @@ model AppPlans {
   Projects    Projects  @relation(fields: [projectId], references: [id])
 
   @@map("AppPlans")
+}
+
+enum EnumSubscriptionChannel {
+  revenueCat
+  stripe
+  razorPay
 }
