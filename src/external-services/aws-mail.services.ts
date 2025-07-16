@@ -83,7 +83,7 @@ export class AwsEmailServices {
                 <p><strong>Hi there!</strong></p>
                 <p>Click the link below to verify your mail:</p>
                 <p><a href="https://www.tinyninza.com/verify-email?token=${verifactionToken}" target="_blank">
-                Reset your password
+                Verify your Account
                 </a></p>
                 <br/>
                 

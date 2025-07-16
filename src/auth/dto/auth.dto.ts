@@ -17,7 +17,7 @@ export class RequestPasswordResetDto {
 }
 
 export class ProcessPasswordResetDto {
-  @IsEmail({}, { message: 'resetToken must be a valid email' })
+  @IsString({message:'reset token should be string'})
   @IsNotEmpty({ message: 'resetToken is required' })
   resetToken!: string;
 
