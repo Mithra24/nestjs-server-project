@@ -91,7 +91,7 @@ model UserRevenueCatRelationships {
   id                  String    @id @default(cuid()) @map("user_revenue_cat_id") @db.VarChar(25)
   userId              String    @map("user_id") @db.VarChar(25)
   customerId          String    @map("customer_Id") @db.VarChar(255)
-  carriesSubscription Boolean   @default(false) @map("carries_subcription")
+  carriesSubscription Boolean   @default(false) @map("carries_subscription")
   isDeregistered      Boolean   @default(false) @map("is_deregistered")
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt           DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
