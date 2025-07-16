@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post, Req } from '@nestjs/common';
 import { SubscriptionsService } from './subscriptions.service';
 import { Request } from 'express';
 
@@ -10,6 +10,12 @@ export class SubscriptionsController {
   async createSubscription(@Body() createSubscriptionDto: any) {
     return this.subscriptionsService.createSubscription(createSubscriptionDto);
   }
+
+  @Patch('create')
+  async verifySubscription(@Body() createSubscriptionDto: any) {
+    return this.subscriptionsService.verifySubscription(createSubscriptionDto);
+  }
+
   @Get('fetch')
   async fetchSubscriptionStatus(@Req() req: Request) {
     // Logic to list subscriptions
