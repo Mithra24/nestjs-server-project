@@ -10,6 +10,7 @@ import {
   EmailVerificationDto,
   ProcessPasswordResetDto,
   RequestPasswordResetDto,
+  RequestVerificatioDto,
 } from './dto/auth.dto';
 import { hash as bcryptHash, compare as bcryptCompare } from 'bcrypt';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -284,11 +285,36 @@ export class AuthService {
     };
   }
 
-  private async triggerEmailVerification(
+  async triggerEmailVerification(
     userId: string,
-    email: string,
-  ): Promise<void> {
+    requestVerificatioDto: RequestVerificatioDto,
+  ): Promise<{
+    message: string;
+    email: string;
+  }> {
     const token = cuid();
+
+    const { email } = requestVerificatioDto;
+
+    if(!email){
+      throw new BadRequestException('email is required to do process');
+    }
+
+    const userExists = await this.prisma.user.findFirst({
+      where:{
+        email:email,
+        isEmailVerified:false
+      },
+      select:{
+        id:true
+      }
+    })
+
+
+    if(!userExists){
+      throw new BadRequestException("user does not exists" );
+    }
+   
 
     const transaction = await this.prisma.$transaction(async () => {
       await this.prisma.userAccountResetTokens.updateMany({
@@ -313,13 +339,15 @@ export class AuthService {
 
     if (transaction) {
       this.awsEmailService.sendVerificationEmail(email, token);
+      return {
+        message: 'Verification token is sent to the mail. Please check your inbox...',
+        email: email,
+      };
     } else {
       throw new InternalServerErrorException(
         'verification mail was not sent because of some issue',
       );
     }
-
-    return;
   }
 
   async verifyEmail(
@@ -369,7 +397,7 @@ export class AuthService {
     });
 
     if (verifyTransaction) {
-      return { message: 'success' };
+      return { message: 'Success' };
     } else {
       throw new InternalServerErrorException(
         'verification not done still have to verify again! ',

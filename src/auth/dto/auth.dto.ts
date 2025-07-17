@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+import { IsEmail, isNotEmpty, IsNotEmpty, IsString } from 'class-validator';
 
 export class AuthLoginCreateDto {
   @IsEmail({}, { message: 'email must be a valid email' })
@@ -30,4 +30,10 @@ export class EmailVerificationDto{
   @IsString({ message: 'password must be a string' })
   @IsNotEmpty({ message: 'password is required' })
   verifyToken!: string;
+}
+
+export class RequestVerificatioDto{
+  @IsEmail({},{message:'email should be valid'})
+  @IsNotEmpty({message:'email should not be empty'})
+  email : string;
 }
