@@ -55,7 +55,7 @@ model UserRazorpaySubscriptionData {
   currency                  String                  @map("currency") @db.VarChar(25)
   paymentStatus             String?                 @map("payment_status") @db.VarChar(25)
   paymentMethod             String?                 @map("payment_method") @db.VarChar(25)
-  amount                    String                  @map("amount") @db.VarChar(25)
+  amount                    Int                     @map("amount")
   customerMail              String?                 @map("customer_mail") @db.VarChar(25)
   customerContact           String?                 @map("customer_contact") @db.VarChar(25)
   createdAt                 DateTime                @default(now()) @map("created_at") @db.Timestamp(6)
