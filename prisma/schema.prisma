@@ -29,18 +29,40 @@ model User {
   Projects                    Projects[]
   UserRevenueCatRelationships UserRevenueCatRelationships[]
   UserAccountResetTokens      UserAccountResetTokens[]
+  UserSubscriptionChannel     UserSubscriptionChannel[]
 
   @@map("Users")
 }
 
 model UserSubscriptionChannel {
-  id                       String                     @id @default(cuid()) @map("user_subscription_channel_id") @db.VarChar(25)
-  subscriptionChannel      EnumSubscriptionChannel    @map("subscription_channel")
-  createdAt                DateTime                   @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt                DateTime?                  @map("updated_at") @db.Timestamp(6)
-  UserStripeSubscription UserStripeSubscription[]
+  id                           String                         @id @default(cuid()) @map("user_subscription_channel_id") @db.VarChar(25)
+  userId                       String                         @map("user_id")
+  subscriptionChannel          EnumSubscriptionChannel        @map("subscription_channel")
+  createdAt                    DateTime                       @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                    DateTime?                      @map("updated_at") @db.Timestamp(6)
+  UserStripeSubscription       UserStripeSubscription[]
+  UserRazorpaySubscriptionData UserRazorpaySubscriptionData[]
+  User                         User                           @relation(fields: [userId], references: [id])
 
   @@map("UserSubscriptionChannel")
+}
+
+model UserRazorpaySubscriptionData {
+  id                        String                  @id @default(cuid()) @map("user_password_id") @db.VarChar(25)
+  userSubscriptionChannelId String                  @map("user_id") @db.VarChar(25)
+  orderId                   String                  @map("order_id") @db.VarChar(255)
+  paymentId                 String?                 @map("payment_id") @db.VarChar(255)
+  currency                  String                  @map("currency") @db.VarChar(25)
+  paymentStatus             String?                 @map("payment_status") @db.VarChar(25)
+  paymentMethod             String?                 @map("payment_method") @db.VarChar(25)
+  amount                    String                  @map("amount") @db.VarChar(25)
+  customerMail              String?                 @map("customer_mail") @db.VarChar(25)
+  customerContact           String?                 @map("customer_contact") @db.VarChar(25)
+  createdAt                 DateTime                @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                 DateTime?               @updatedAt @map("updated_at") @db.Timestamp(6)
+  UserSubscriptionChannel   UserSubscriptionChannel @relation(fields: [userSubscriptionChannelId], references: [id])
+
+  @@map("UserRazorpaySubscriptionData")
 }
 
 model UserAccessPrivileges {
