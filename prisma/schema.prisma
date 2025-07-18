@@ -50,7 +50,7 @@ model UserSubscriptionChannel {
 model UserRazorpaySubscriptionData {
   id                        String                  @id @default(cuid()) @map("user_password_id") @db.VarChar(25)
   userSubscriptionChannelId String                  @map("user_id") @db.VarChar(25)
-  orderId                   String                  @map("order_id") @db.VarChar(255)
+  orderId                   String                  @unique @map("order_id") @db.VarChar(255)
   paymentId                 String?                 @map("payment_id") @db.VarChar(255)
   currency                  String                  @map("currency") @db.VarChar(25)
   paymentStatus             String?                 @map("payment_status") @db.VarChar(25)
