@@ -7,6 +7,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   CreatePlansDto,
   DeletePlansDto,
+  FetchCountryPlansDto,
   FetchPlansDto,
   UpdatePrevPlanDto,
 } from './dto/app-plans.dto';
@@ -21,11 +22,19 @@ export class PlansService {
   ): Promise<{
     message: 'success' | 'failure';
   }> {
-    const { projectId, planName, price, currency, trial, description } =
-      createPlansDto;
+    const {
+      projectId,
+      planName,
+      price,
+      currency,
+      trial,
+      description,
+      isGlobal,
+      targetCountry,
+    } = createPlansDto;
 
-    if (!planName || !projectId || !price || !currency) {
-      throw new BadRequestException('Plan name and ProjectId are required');
+    if (!planName || !projectId || !price || !currency || !isGlobal) {
+      throw new BadRequestException('Plan details are required');
     }
 
     const samePlans = await this.prisma.appPlans.findMany({
@@ -54,6 +63,8 @@ export class PlansService {
         trialPeriod: trial,
         createdBy: userId,
         isActive: true,
+        isGlobal: isGlobal,
+        targetCountry: targetCountry,
       },
     });
     if (planData) {
@@ -88,7 +99,7 @@ export class PlansService {
     });
 
     if (!checkData) {
-      throw new BadRequestException('there is no data');
+      throw new BadRequestException('there is no data for this plan');
     }
 
     const planData = await this.prisma.appPlans.update({
@@ -118,7 +129,9 @@ export class PlansService {
       name: string;
       price: number;
       currency: string;
-    }[];
+      isGlobal:boolean;
+      
+    }[]
   }> {
     const { projectId } = fetchPlansDto;
 
@@ -132,6 +145,42 @@ export class PlansService {
         name: true,
         price: true,
         currency: true,
+        isGlobal:true,
+      },
+    });
+
+    if (activePlans) {
+      return {
+        plans: activePlans,
+      };
+    } else {
+      throw new InternalServerErrorException('something went wrong');
+    }
+  }
+
+  async fetchCountryPlans(fetchCountryPlansDto: FetchCountryPlansDto): Promise<{
+    plans: {
+      id: string;
+      name: string;
+      price: number;
+      currency: string;
+      isGlobal:boolean;
+    }[]
+  }> {
+    const { projectId , targetCountry } = fetchCountryPlansDto;
+
+    const activePlans = await this.prisma.appPlans.findMany({
+      where: {
+        projectId: projectId,
+        targetCountry:targetCountry,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        currency: true,
+        isGlobal:true,
       },
     });
 
@@ -147,7 +196,7 @@ export class PlansService {
   async updatePreviousPlan(
     updatePrevPlanDto: UpdatePrevPlanDto,
     userId: string,
-  ): Promise<{ message: 'Update success' }> {
+  ): Promise<{ message: string }> {
     const { planId, planName, price, currency, description, trial } =
       updatePrevPlanDto;
 
@@ -208,9 +257,7 @@ export class PlansService {
         message: 'Update success',
       };
     } else {
-      return {
-        message: 'Update success',
-      };
+      throw new InternalServerErrorException('something went wrong');  
     }
   }
 }

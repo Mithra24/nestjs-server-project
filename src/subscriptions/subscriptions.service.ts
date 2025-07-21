@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { UserIdService } from 'src/auth/core/user-id.services';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -12,22 +16,38 @@ export class SubscriptionsService {
     private readonly razorPayServices: RazorPayService,
   ) {}
 
-  async createSubscription(createSubscriptionDto: any): Promise<any> {
-    await this.razorPayServices.createOrder(createSubscriptionDto);
+  async createSubscription(
+    userid: string,
+    createSubscriptionDto: any,
+  ): Promise<any> {
+    const razorpayorder = await this.razorPayServices.createOrder(
+      userid,
+      createSubscriptionDto,
+    );
 
-    return {
-      message: 'Subscription created successfully',
-      data: createSubscriptionDto,
-    };
+    if (razorpayorder) {
+      return {
+        message: 'Subscription created successfully',
+        data: razorpayorder,
+      };
+    } else {
+      throw new BadRequestException('hell no');
+    }
   }
 
   async verifySubscription(createSubscriptionDto: any): Promise<any> {
-    await this.razorPayServices.verifyPayment(createSubscriptionDto);
-    
-    return {
-      message: 'Subscription created successfully',
-      data: createSubscriptionDto,
-    };
+    const validate = await this.razorPayServices.verifyPayment(
+      createSubscriptionDto,
+    );
+
+    if (validate) {
+      return {
+        message: 'Subscription created successfully',
+        data: validate,
+      };
+    } else {
+      throw new BadRequestException('the payment is not valid');
+    }
   }
 
   async fetchSubscriptions(request: Request): Promise<any> {
@@ -37,5 +57,31 @@ export class SubscriptionsService {
       );
     }
     const userId = await this.userIdService.extractUserId(request);
+  }
+
+  async storeSubcriptionData(req: Request): Promise<{ message: string }> {
+    const payment = req.body.payload.payment.entity;
+    console.log(payment);
+
+    const updateRazorpay =
+      await this.prisma.userRazorpaySubscriptionData.update({
+        where: {
+          orderId: payment.order_id,
+        },
+        data: {
+          paymentId: payment.id,
+          paymentStatus: payment.status,
+          paymentMethod: payment.method,
+          customerMail: payment.email,
+          customerContact: payment.contact,
+        },
+      });
+    if (updateRazorpay) {
+      return {
+        message: 'Payment details successfully Updated in the DataBase',
+      };
+    } else {
+      throw new InternalServerErrorException('something went wrong');
+    }
   }
 }

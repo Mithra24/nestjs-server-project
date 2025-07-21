@@ -7,12 +7,17 @@ const Razorpay = require('razorpay');
 import * as crypto from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { CreateOrderDto, VerifyPaymentDto } from './dto/razorpay.dto';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { EnumSubscriptionChannel } from 'generated/prisma';
 
 @Injectable()
 export class RazorPayService {
   private razorpay: any;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly prisma: PrismaService,
+  ) {
     const razorpay_Key_Id = configService.get<string>('RAZORPAY_KEY_ID');
     const razorpay_Secret_Key = configService.get<string>(
       'RAZORPAY_KEY_SECRET',
@@ -23,10 +28,17 @@ export class RazorPayService {
     });
   }
 
-  async createOrder(createOrderDto: CreateOrderDto): Promise<any> {
+  async createOrder(
+    userid: string,
+    createOrderDto: CreateOrderDto,
+  ): Promise<{
+    message: string;
+    orderid: string;
+    reciept: string;
+  }> {
     const { amount, currency } = createOrderDto;
 
-    console.log(`amount is ${amount} and currency is ${currency}`);
+    // console.log(`amount is ${amount} and currency is ${currency}`);
     if (!amount || !currency) {
       throw new BadRequestException('amount and currency are required');
     }
@@ -37,9 +49,23 @@ export class RazorPayService {
     });
 
     if (respone) {
+      await this.prisma.userSubscriptionChannel.create({
+        data: {
+          userId: userid,
+          subscriptionChannel: EnumSubscriptionChannel.razorPay,
+          UserRazorpaySubscriptionData: {
+            create: {
+              orderId: respone.id,
+              currency: currency,
+              amount: amount,
+            },
+          },
+        },
+      });
       return {
-        message: 'success',
-        respone,
+        message: 'success! order id is created',
+        orderid: respone.id,
+        reciept: respone.receipt,
       };
     } else {
       throw new InternalServerErrorException(

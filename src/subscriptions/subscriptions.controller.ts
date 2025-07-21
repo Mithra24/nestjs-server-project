@@ -1,14 +1,38 @@
-import { Body, Controller, Get, Patch, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Patch,
+  Post,
+  Req,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { SubscriptionsService } from './subscriptions.service';
 import { Request } from 'express';
+import { RazorPayService } from 'src/razor-pay/razor-pay.service';
+import { UserIdService } from 'src/auth/core/user-id.services';
 
 @Controller('subscriptions')
 export class SubscriptionsController {
-  constructor(private readonly subscriptionsService: SubscriptionsService) {}
+  constructor(
+    private readonly subscriptionsService: SubscriptionsService,
+    private readonly useridservices:UserIdService
+  ) {}
 
   @Post('create')
-  async createSubscription(@Body() createSubscriptionDto: any) {
-    return this.subscriptionsService.createSubscription(createSubscriptionDto);
+  async createSubscription(@Req() req:Request,@Body() createSubscriptionDto: any) {
+
+    const user = await this.useridservices.extractUserId(req);
+
+    if(user){
+      return this.subscriptionsService.createSubscription(user,createSubscriptionDto);
+    }
+    else{
+      throw new UnauthorizedException('user does not exists');
+    }
+
+    
   }
 
   @Patch('create')
@@ -21,4 +45,5 @@ export class SubscriptionsController {
     // Logic to list subscriptions
     return this.subscriptionsService.fetchSubscriptions(req);
   }
+
 }

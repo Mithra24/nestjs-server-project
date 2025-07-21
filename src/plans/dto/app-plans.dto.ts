@@ -1,3 +1,4 @@
+import { Type } from 'class-transformer';
 import {
   IsString,
   IsNotEmpty,
@@ -7,6 +8,8 @@ import {
   IsOptional,
   isString,
   isNotEmpty,
+  IsBoolean,
+  IsInt,
 } from 'class-validator';
 
 export class CreatePlansDto {
@@ -30,12 +33,21 @@ export class CreatePlansDto {
   @Min(0.01, { message: 'Price must be at least 0.01' })
   price!: number;
 
-  @IsString({ message: 'currency shhould be string' })
+  @IsString({ message: 'currency should be string' })
   @IsNotEmpty({ message: 'currency should not be empty' })
   currency!: string;
 
-  @IsPositive({ message: 'trial must be a positive number' })
+  @Type(() => Number)
+  @IsInt({ message: 'trial must be an integer' })
+  @Min(1, { message: 'trial number must be at least 1' })
   trial!: number;
+
+  @IsBoolean({ message: 'isGlobal should be a boolean' })
+  isGlobal: boolean;
+
+  @IsString({ message: 'targetCountry should be string' })
+  @IsNotEmpty({ message: 'targetCountry should not be empty' })
+  targetCountry?: string;
 }
 
 export class DeletePlansDto {
@@ -48,6 +60,15 @@ export class FetchPlansDto {
   @IsString({ message: 'Project id should be string' })
   @IsNotEmpty({ message: 'Project id should not be empty' })
   projectId!: string;
+}
+export class FetchCountryPlansDto {
+  @IsString({ message: 'Project id should be string' })
+  @IsNotEmpty({ message: 'Project id should not be empty' })
+  projectId!: string;
+
+  @IsString({ message: 'targetCountry should be string' })
+  @IsNotEmpty({ message: 'targetCountry should not be empty' })
+  targetCountry: string;
 }
 
 export class UpdatePrevPlanDto {
@@ -63,8 +84,6 @@ export class UpdatePrevPlanDto {
   @IsOptional()
   description?: string;
 
-
-
   @IsPositive({ message: 'Price must be a positive number' })
   @Min(0.01, { message: 'Price must be at least 0.01' })
   price?: number;
@@ -76,4 +95,11 @@ export class UpdatePrevPlanDto {
   @IsPositive({ message: 'trial must be a positive number' })
   @IsOptional({ message: 'trial should not be empty' })
   trial?: number;
+
+  @IsBoolean({ message: 'isGlobal should be a boolean' })
+  isGlobal?: boolean;
+
+  @IsString({ message: 'targetCountry should be string' })
+  @IsNotEmpty({ message: 'targetCountry should not be empty' })
+  targetCountry?: string;
 }

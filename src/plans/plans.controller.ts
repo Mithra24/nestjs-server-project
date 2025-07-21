@@ -11,6 +11,7 @@ import {
 import {
   CreatePlansDto,
   DeletePlansDto,
+  FetchCountryPlansDto,
   FetchPlansDto,
   UpdatePrevPlanDto,
 } from './dto/app-plans.dto';
@@ -55,6 +56,11 @@ export class PlansController {
   @Get('fetch')
   async fetchAllPlan(@Query() fetchPlansDto: FetchPlansDto) {
     return this.planServices.fetchPlans(fetchPlansDto);
+  }
+
+  @Get('fetch-country')
+  async fetchCountrySpecificPlan(@Query() fetchCountryPlansDto: FetchCountryPlansDto) {
+    return this.planServices.fetchCountryPlans(fetchCountryPlansDto);
   }
 
   @Post('update')

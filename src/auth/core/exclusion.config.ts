@@ -2,4 +2,5 @@
 export const excludedControllers = [
   "AuthController",
   "HealthController",
+  "WebhookController"
 ];

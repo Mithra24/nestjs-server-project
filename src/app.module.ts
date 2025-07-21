@@ -11,7 +11,6 @@ import { PlansModule } from './plans/plans.module';
 import { AppProjectsModule } from './app-projects/app-projects.module';
 import { RevenueCatModule } from './revenue-cat/revenue-cat.module';
 import { ExternalServicesModule } from './external-services/external-services.module';
-import { RazorPayModule } from './razor-pay/razor-pay.module';
 
 @Module({
   imports: [
@@ -25,7 +24,6 @@ import { RazorPayModule } from './razor-pay/razor-pay.module';
     AppProjectsModule,
     RevenueCatModule,
     ExternalServicesModule,
-    RazorPayModule,
   ],
   controllers: [AppController],
   providers: [AppService],
