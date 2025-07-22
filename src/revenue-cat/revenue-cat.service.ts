@@ -91,10 +91,8 @@ export class RevenueCatService {
 
   async deleteRevenueCatUser(
     deleteRevenueCatDto: DeleteRevenueCatDto,
-    
   ): Promise<{ message: 'deleted successfully!' }> {
     const { revenueCatId } = deleteRevenueCatDto;
-
 
     if (!revenueCatId) {
       throw new BadRequestException('id is not valid');
@@ -208,8 +206,7 @@ export class RevenueCatService {
           this.updateRevenueCatData(response.data, customer.id);
           const Data = response.data.items[0];
           return {
-            isSubscriptionActive:
-              Data.status === 'active' ? true : false,
+            isSubscriptionActive: Data.status === 'active' ? true : false,
             subscriptionSource: Data.store,
             subscriptionValidTill: Data.current_period_ends_at,
           };
@@ -224,7 +221,10 @@ export class RevenueCatService {
     }
   }
 
-  private async updateRevenueCatData(Data: apiData, UserRevenueCatRelationshipsId: string) {
+  private async updateRevenueCatData(
+    Data: apiData,
+    UserRevenueCatRelationshipsId: string,
+  ) {
     const apiData = Data.items[0];
 
     const startingDate = new Date(apiData.current_period_starts_at);
@@ -264,4 +264,84 @@ export class RevenueCatService {
       throw new InternalServerErrorException('something went wrong');
     }
   }
+
+
+async getProductPriceAndCurrency(productIdentifie: string):Promise<any> {
+  const projectId = this.config.get<string>('REVENUECAT_PROJECT_ID');
+  const productIdentifier = this.config.get<string>('REVENUECAT_PRODUCT_ID');
+  const apiKey = this.revenuecatApi;
+
+  if (!projectId || !apiKey) {
+    throw new Error('Missing RevenueCat project ID or API key');
+  }
+  console.log(`product identifier is ${productIdentifier}`);
+  if (!productIdentifier) {
+    throw new Error(`Invalid productIdentifier: ${productIdentifier}`);
+  }
+
+  const url = `https://api.revenuecat.com/v2/projects/${projectId}/products/${productIdentifier}`;
+
+  console.log(`🔍 Fetching product:`);
+  console.log(`→ URL: ${url}`);
+  console.log(`→ Identifier: ${productIdentifier}`);
+
+  try {
+    const response = await axios.get(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    const data = JSON.stringify(response.data, null, 2);
+
+    if(data){
+      console.log(`data got from the response is: ${data}`);
+      return data;
+    }
+    // const attr = data?.attributes;
+
+    // if (!attr) {
+    //   console.error('⚠️ Response received but missing "attributes":', response.data);
+    //   throw new Error(`Product data missing for identifier: ${productIdentifier}`);
+    // }
+
+    // return {
+    //   identifier: data.id,
+    //   storeIdentifier: attr.store_identifier,
+    //   name: attr.name || attr.display_name,
+    //   price: attr.price,
+    //   priceString: attr.price_string,
+    //   currency: attr.currency,
+    //   duration: attr.duration || 'non-subscription',
+    //   trial: attr.trial_duration || null,
+    //   store: attr.store,
+    // };
+    // const data = response.data?.data;
+    // if (!data) {
+    //   throw new Error(`No product data for identifier: ${productIdentifier}`);
+    // }
+
+    // const subscription = data.subscription || {};
+    // return {
+    //   identifier: data.id,
+    //   storeIdentifier: data.store_identifier,
+    //   name: data.display_name || 'N/A',
+    //   price: data.price || 'N/A', // Only present in some contexts
+    //   priceString: data.price_string || 'N/A', // Same as above
+    //   currency: data.currency || 'N/A',
+    //   duration: subscription.duration || 'non-subscription',
+    //   trial: subscription.trial_duration || null,
+    //   store: data.store || 'unknown',
+    // };
+  } catch (err: any) {
+    const errorDetails = err.response?.data || err.message || err;
+    console.error('❌ Error fetching product from RevenueCat:', errorDetails);
+
+    throw new Error(
+      `Failed to fetch product "${productIdentifier}" from RevenueCat: ${JSON.stringify(errorDetails)}`
+    );
+  }
+}
+
 }

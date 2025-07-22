@@ -26,21 +26,21 @@ export class WebhookController {
     @Req() req: Request,
   ) {
     const payload = JSON.stringify(req.body);
-    console.log(`I received a payload --->`, JSON.stringify(req.body));
+    // console.log(`I received a payload --->`, JSON.stringify(req.body));
     const expectedSignature = crypto
       .createHmac('sha256', this.webhookSecret)
       .update(payload)
       .digest('hex');
 
-    // if (signature !== expectedSignature) {
-    //   throw new BadRequestException('the payment signature is invalid');
-    // }
+    if (signature !== expectedSignature) {
+      throw new BadRequestException('the payment signature is invalid');
+    }
     const event = req.body;
 
-    // if (event.event === 'payment.captured') {
-    //   const payment = event.payload.payment.entity;
-    //   console.log('Payment Captured:', payment);
-    //   this.subscriptionServices.storeSubcriptionData(req);
-    // }
+    if (event.event === 'payment.captured') {
+      // const payment = event.payload.payment.entity;
+      // console.log('Payment Captured:', payment);
+      this.subscriptionServices.storeSubcriptionData(req);
+    }
   }
 }

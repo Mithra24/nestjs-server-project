@@ -12,6 +12,7 @@ import { SubscriptionsService } from './subscriptions.service';
 import { Request } from 'express';
 import { RazorPayService } from 'src/razor-pay/razor-pay.service';
 import { UserIdService } from 'src/auth/core/user-id.services';
+import { CreateSubscriptionDto } from './dto/subscriptions.dto';
 
 @Controller('subscriptions')
 export class SubscriptionsController {
@@ -21,8 +22,7 @@ export class SubscriptionsController {
   ) {}
 
   @Post('create')
-  async createSubscription(@Req() req:Request,@Body() createSubscriptionDto: any) {
-
+  async createSubscription(@Req() req:Request,@Body() createSubscriptionDto: CreateSubscriptionDto) {
     const user = await this.useridservices.extractUserId(req);
 
     if(user){
@@ -31,8 +31,6 @@ export class SubscriptionsController {
     else{
       throw new UnauthorizedException('user does not exists');
     }
-
-    
   }
 
   @Patch('create')
@@ -44,6 +42,12 @@ export class SubscriptionsController {
   async fetchSubscriptionStatus(@Req() req: Request) {
     // Logic to list subscriptions
     return this.subscriptionsService.fetchSubscriptions(req);
+  }
+
+  @Post('create-order')
+  async fetchFromRevenuecat(@Body() productIdentifier:string){
+    this.subscriptionsService.fetchFromRevenueCat(productIdentifier);
+
   }
 
 }

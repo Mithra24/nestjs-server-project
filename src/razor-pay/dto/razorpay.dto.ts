@@ -9,6 +9,11 @@ export class CreateOrderDto {
   @IsString({ message: 'currency should be string' })
   @IsNotEmpty({ message: 'currency should not be empty' })
   currency: string;
+
+  @IsString({ message: 'planId should be string' })
+  @IsNotEmpty({ message: 'planId should not be empty' })
+  planId: string;
+
 }
 
 export class VerifyPaymentDto{

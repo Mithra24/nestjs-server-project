@@ -30,17 +30,16 @@ export class RazorPayService {
 
   async createOrder(
     userid: string,
-    createOrderDto: CreateOrderDto,
+    amount: number,
+    currency: string,
+    planId: string,
   ): Promise<{
     message: string;
     orderid: string;
     reciept: string;
   }> {
-    const { amount, currency } = createOrderDto;
-
-    // console.log(`amount is ${amount} and currency is ${currency}`);
-    if (!amount || !currency) {
-      throw new BadRequestException('amount and currency are required');
+    if (!planId) {
+      throw new BadRequestException('plan id is required');
     }
     const respone = await this.razorpay.orders.create({
       amount,
@@ -49,9 +48,23 @@ export class RazorPayService {
     });
 
     if (respone) {
+      const checkOrderId =
+        await this.prisma.userRazorpaySubscriptionData.findMany({
+          where: {
+            orderId: respone.id,
+          },
+          select: {
+            id: true,
+          },
+        });
+      if (checkOrderId && checkOrderId.length > 0) {
+        throw new InternalServerErrorException(
+          'something went wrong please try again',
+        );
+      }
+
       await this.prisma.userSubscriptionChannel.create({
         data: {
-          userId: userid,
           subscriptionChannel: EnumSubscriptionChannel.razorPay,
           UserRazorpaySubscriptionData: {
             create: {
@@ -59,6 +72,12 @@ export class RazorPayService {
               currency: currency,
               amount: amount,
             },
+          },
+          AppPlans: {
+            connect: { id: planId },
+          },
+          User: {
+            connect: { id: userid },
           },
         },
       });
@@ -76,12 +95,8 @@ export class RazorPayService {
 
   async verifyPayment(verifyPaymentDto: VerifyPaymentDto): Promise<{
     message: string;
-    amount: Number;
-    currency: string;
     status: string;
     method: string;
-    email: string;
-    contact: string;
   }> {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
       verifyPaymentDto;
@@ -104,7 +119,39 @@ export class RazorPayService {
 
     const payment = await this.razorpay.payments.fetch(razorpay_payment_id);
 
-    if (payment.status !== 'captured') {
+    if (payment.status == 'captured') {
+      const subscriptionData =
+        await this.prisma.userRazorpaySubscriptionData.findFirst({
+          where: {
+            orderId: razorpay_order_id,
+          },
+          select: {
+            paymentId: true,
+            userSubscriptionChannelId: true,
+          },
+        });
+
+      if (subscriptionData?.paymentId == null) {
+        await this.prisma.$transaction(async () => {
+          await this.prisma.userSubscriptionChannel.update({
+            where: {
+              id: subscriptionData?.userSubscriptionChannelId,
+            },
+            data: {
+              isSubscriptionActive: true,
+            },
+          });
+          await this.prisma.userRazorpaySubscriptionData.update({
+            where: {
+              orderId: razorpay_order_id,
+            },
+            data: {
+              paymentId: subscriptionData?.paymentId,
+            },
+          });
+        });
+      }
+    } else {
       throw new BadRequestException(
         `Payment is not completed. Status: ${payment.status}`,
       );
@@ -112,12 +159,8 @@ export class RazorPayService {
 
     return {
       message: 'Payment verified and completed successfully',
-      amount: payment.amount,
-      currency: payment.currency,
       status: payment.status,
       method: payment.method,
-      email: payment.email,
-      contact: payment.contact,
     };
   }
 }
