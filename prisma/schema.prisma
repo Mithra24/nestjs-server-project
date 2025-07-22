@@ -37,15 +37,19 @@ model User {
 model UserSubscriptionChannel {
   id                           String                         @id @default(cuid()) @map("user_subscription_channel_id") @db.VarChar(25)
   userId                       String                         @map("user_id")
+  planId                       String                         @map("plan_id") @db.VarChar(255)
   subscriptionChannel          EnumSubscriptionChannel        @map("subscription_channel")
   createdAt                    DateTime                       @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt                    DateTime?                      @map("updated_at") @db.Timestamp(6)
+  isSubscriptionActive         Boolean                        @default(false) @map("Is_subscription_Active")
   UserStripeSubscription       UserStripeSubscription[]
   UserRazorpaySubscriptionData UserRazorpaySubscriptionData[]
   User                         User                           @relation(fields: [userId], references: [id])
+  AppPlans                     AppPlans                       @relation(fields: [planId], references: [id])
 
   @@map("UserSubscriptionChannel")
 }
+
 
 model UserRazorpaySubscriptionData {
   id                        String                  @id @default(cuid()) @map("user_password_id") @db.VarChar(25)
@@ -193,6 +197,7 @@ model AppPlans {
   Projects      Projects  @relation(fields: [projectId], references: [id])
 
   @@map("AppPlans")
+  UserSubscriptionChannel UserSubscriptionChannel[]
 }
 
 enum EnumSubscriptionChannel {
