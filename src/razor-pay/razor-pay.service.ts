@@ -38,7 +38,6 @@ export class RazorPayService {
     orderid: string;
     reciept: string;
   }> {
- 
     const respone = await this.razorpay.orders.create({
       amount,
       currency: currency,
@@ -76,11 +75,14 @@ export class RazorPayService {
     }
   }
 
-  async verifyPayment(razorpay_order_id: string,razorpay_payment_id:string,razorpay_signature:string): Promise<{
+  async verifyPayment(
+    razorpay_order_id: string,
+    razorpay_payment_id: string,
+    razorpay_signature: string,
+  ): Promise<{
     status: string;
     method: string;
   }> {
-    
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       throw new BadRequestException('All payment fields are required');
     }
@@ -103,7 +105,7 @@ export class RazorPayService {
       const subscriptionData =
         await this.prisma.userRazorpaySubscriptionData.findFirst({
           where: {
-            orderId: razorpay_order_id,
+            orderId: payment.order_id,
           },
           select: {
             paymentId: true,
@@ -126,7 +128,11 @@ export class RazorPayService {
               orderId: razorpay_order_id,
             },
             data: {
-              paymentId: subscriptionData?.paymentId,
+              paymentId: payment.id,
+              paymentMethod: payment.method,
+              paymentStatus: payment.status,
+              customerContact: payment.contact,
+              customerMail: payment.email,
             },
           });
         });
