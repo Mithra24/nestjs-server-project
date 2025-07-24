@@ -50,10 +50,9 @@ model UserSubscriptionChannel {
   @@map("UserSubscriptionChannel")
 }
 
-
 model UserRazorpaySubscriptionData {
   id                        String                  @id @default(cuid()) @map("user_password_id") @db.VarChar(25)
-  userSubscriptionChannelId String                  @map("user_id") @db.VarChar(25)
+  userSubscriptionChannelId String                  @map("user_subscription_channel_id") @db.VarChar(25)
   orderId                   String                  @unique @map("order_id") @db.VarChar(255)
   paymentId                 String?                 @map("payment_id") @db.VarChar(255)
   currency                  String                  @map("currency") @db.VarChar(25)
@@ -179,25 +178,25 @@ model Projects {
 }
 
 model AppPlans {
-  id            String    @id @default(cuid()) @map("app_plan_id") @db.VarChar(25)
-  projectId     String    @map("project_id") @db.VarChar(25)
-  name          String    @map("name") @db.VarChar(255)
-  description   String?   @map("description") @db.VarChar(255)
-  price         Float     @map("price")
-  currency      String    @map("currency") @db.VarChar(10)
-  trialPeriod   Int?      @map("trial_period") @db.Integer
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
-  createdBy     String    @map("created_by") @db.VarChar(25)
-  updatedBy     String?   @map("updated_by") @db.VarChar(25)
-  updatedAt     DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
-  isActive      Boolean   @default(true) @map("is_active")
-  isGlobal      Boolean   @default(true) @map("global")
-  targetCountry String?   @map("target_country") @db.VarChar(10)
-  User          User      @relation(fields: [createdBy], references: [id])
-  Projects      Projects  @relation(fields: [projectId], references: [id])
+  id                      String                    @id @default(cuid()) @map("app_plan_id") @db.VarChar(25)
+  projectId               String                    @map("project_id") @db.VarChar(25)
+  name                    String                    @map("name") @db.VarChar(255)
+  description             String?                   @map("description") @db.VarChar(255)
+  price                   Float                     @map("price")
+  currency                String                    @map("currency") @db.VarChar(10)
+  trialPeriod             Int?                      @map("trial_period") @db.Integer
+  createdAt               DateTime                  @default(now()) @map("created_at") @db.Timestamp(6)
+  createdBy               String                    @map("created_by") @db.VarChar(25)
+  updatedBy               String?                   @map("updated_by") @db.VarChar(25)
+  updatedAt               DateTime?                 @updatedAt @map("updated_at") @db.Timestamp(6)
+  isActive                Boolean                   @default(true) @map("is_active")
+  isGlobal                Boolean                   @default(true) @map("global")
+  targetCountry           String?                   @map("target_country") @db.VarChar(10)
+  User                    User                      @relation(fields: [createdBy], references: [id])
+  Projects                Projects                  @relation(fields: [projectId], references: [id])
+  UserSubscriptionChannel UserSubscriptionChannel[]
 
   @@map("AppPlans")
-  UserSubscriptionChannel UserSubscriptionChannel[]
 }
 
 enum EnumSubscriptionChannel {
