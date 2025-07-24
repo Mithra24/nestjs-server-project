@@ -12,7 +12,6 @@ import {
   CreatePlansDto,
   DeletePlansDto,
   FetchCountryPlansDto,
-  FetchPlansDto,
   UpdatePrevPlanDto,
 } from './dto/app-plans.dto';
 import { PlansService } from './plans.service';
@@ -53,6 +52,7 @@ export class PlansController {
       throw new InternalServerErrorException('something went wrong');
     }
   }
+  
   @Get('fetch')
   async fetchAllPlan() {
     return this.planServices.fetchPlans();

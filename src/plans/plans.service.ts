@@ -16,8 +16,9 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PlansService {
-  constructor(private readonly prisma: PrismaService,
-    private readonly configService:ConfigService
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
   ) {}
 
   async createPlanServices(
@@ -133,13 +134,25 @@ export class PlansService {
       name: string;
       price: number;
       currency: string;
-      isGlobal:boolean;
-      
-    }[]
+      isGlobal: boolean;
+    }[];
   }> {
-    const  projectId  = this.configService.get<string>('REVENUECAT_PROJECT_ID');
+    const RevenueCatprojectId = this.configService.get<string>(
+      'REVENUECAT_PROJECT_ID',
+    );
 
-    if(!projectId){
+    const project = await this.prisma.projects.findFirst({
+      where: {
+        revenueCatProjectId: RevenueCatprojectId,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    const projectId = project?.id;
+
+    if (!projectId) {
       throw new BadRequestException('RevenueCat Project Id is not fetching');
     }
 
@@ -153,7 +166,7 @@ export class PlansService {
         name: true,
         price: true,
         currency: true,
-        isGlobal:true,
+        isGlobal: true,
       },
     });
 
@@ -172,15 +185,15 @@ export class PlansService {
       name: string;
       price: number;
       currency: string;
-      isGlobal:boolean;
-    }[]
+      isGlobal: boolean;
+    }[];
   }> {
-    const { projectId , targetCountry } = fetchCountryPlansDto;
+    const { projectId, targetCountry } = fetchCountryPlansDto;
 
     const activePlans = await this.prisma.appPlans.findMany({
       where: {
         projectId: projectId,
-        targetCountry:targetCountry,
+        targetCountry: targetCountry,
         isActive: true,
       },
       select: {
@@ -188,7 +201,7 @@ export class PlansService {
         name: true,
         price: true,
         currency: true,
-        isGlobal:true,
+        isGlobal: true,
       },
     });
 
@@ -265,7 +278,7 @@ export class PlansService {
         message: 'Update success',
       };
     } else {
-      throw new InternalServerErrorException('something went wrong');  
+      throw new InternalServerErrorException('something went wrong');
     }
   }
 }
