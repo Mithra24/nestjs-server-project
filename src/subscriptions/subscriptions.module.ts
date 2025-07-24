@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { RazorPayService } from 'src/razor-pay/razor-pay.service';
 import { WebhookController } from './webhook.controller';
 import { RevenueCatService } from 'src/revenue-cat/revenue-cat.service';
+import { XsollaService } from './xsolla/xsolla.service';
 
 @Module({
   controllers: [SubscriptionsController, WebhookController],
@@ -18,7 +19,8 @@ import { RevenueCatService } from 'src/revenue-cat/revenue-cat.service';
     JwtService,
     ConfigService,
     RazorPayService,
-    RevenueCatService
+    RevenueCatService,
+    XsollaService
   ],
 })
 export class SubscriptionsModule {}

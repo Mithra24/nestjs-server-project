@@ -9,7 +9,10 @@ import { UserIdService } from 'src/auth/core/user-id.services';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { RazorPayService } from 'src/razor-pay/razor-pay.service';
 import { RevenueCatService } from 'src/revenue-cat/revenue-cat.service';
-import { CreateSubscriptionDto } from './dto/subscriptions.dto';
+import {
+  CreateSubscriptionDto,
+  VerifyRazorpayPaymentDto,
+} from './dto/subscriptions.dto';
 
 @Injectable()
 export class SubscriptionsService {
@@ -17,7 +20,6 @@ export class SubscriptionsService {
     private readonly prisma: PrismaService,
     private readonly userIdService: UserIdService,
     private readonly razorPayServices: RazorPayService,
-    private readonly configServices: ConfigService,
     private readonly revenuecatService: RevenueCatService,
   ) {}
 
@@ -25,31 +27,57 @@ export class SubscriptionsService {
     userid: string,
     createSubscriptionDto: CreateSubscriptionDto,
   ): Promise<any> {
-    const { amount, currency, planId } = createSubscriptionDto;
-    if (!amount || !currency) {
-      throw new BadRequestException('amount and currency are required');
+    const { planId } = createSubscriptionDto;
+
+    if (!planId) {
+      throw new BadRequestException('Plain id is required');
     }
 
-    const razorPayOrder = await this.razorPayServices.createOrder(
-      userid,
-      amount,
-      currency,
-      planId,
-    );
+    const fetchAmount = await this.prisma.appPlans.findFirst({
+      where: {
+        id: planId,
+      },
+      select: {
+        price: true,
+        currency: true,
+      },
+    });
 
-    if(razorPayOrder){
-      return razorPayOrder;
+    if (!fetchAmount) {
+      throw new BadRequestException('the plan id is invalid');
+    } else {
+      const razorPayOrder = await this.razorPayServices.createOrder(
+        userid,
+        Math.ceil(fetchAmount.price*100),
+        fetchAmount?.currency,
+        planId,
+      );
+
+      if (razorPayOrder) {
+        return razorPayOrder;
+      } else {
+        throw new InternalServerErrorException(
+          'razorpay id not created due too some ',
+        );
+      }
     }
   }
 
-  async verifySubscription(createSubscriptionDto: any): Promise<any> {
+  async verifySubscription(
+    verifyRazorpayPaymentDto: VerifyRazorpayPaymentDto,
+  ): Promise<any> {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      verifyRazorpayPaymentDto;
+
     const validate = await this.razorPayServices.verifyPayment(
-      createSubscriptionDto,
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
     );
 
     if (validate) {
       return {
-        message: 'Subscription created successfully',
+        message: 'Payment verified successfully',
         data: validate,
       };
     } else {

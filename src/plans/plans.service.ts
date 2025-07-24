@@ -11,10 +11,14 @@ import {
   FetchPlansDto,
   UpdatePrevPlanDto,
 } from './dto/app-plans.dto';
+import { config } from 'dotenv';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PlansService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService,
+    private readonly configService:ConfigService
+  ) {}
 
   async createPlanServices(
     createPlansDto: CreatePlansDto,
@@ -123,7 +127,7 @@ export class PlansService {
     }
   }
 
-  async fetchPlans(fetchPlansDto: FetchPlansDto): Promise<{
+  async fetchPlans(): Promise<{
     plans: {
       id: string;
       name: string;
@@ -133,7 +137,11 @@ export class PlansService {
       
     }[]
   }> {
-    const { projectId } = fetchPlansDto;
+    const  projectId  = this.configService.get<string>('REVENUECAT_PROJECT_ID');
+
+    if(!projectId){
+      throw new BadRequestException('RevenueCat Project Id is not fetching');
+    }
 
     const activePlans = await this.prisma.appPlans.findMany({
       where: {

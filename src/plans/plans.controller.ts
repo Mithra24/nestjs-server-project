@@ -54,8 +54,8 @@ export class PlansController {
     }
   }
   @Get('fetch')
-  async fetchAllPlan(@Query() fetchPlansDto: FetchPlansDto) {
-    return this.planServices.fetchPlans(fetchPlansDto);
+  async fetchAllPlan() {
+    return this.planServices.fetchPlans();
   }
 
   @Get('fetch-country')

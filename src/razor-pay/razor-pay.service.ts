@@ -38,9 +38,7 @@ export class RazorPayService {
     orderid: string;
     reciept: string;
   }> {
-    if (!planId) {
-      throw new BadRequestException('plan id is required');
-    }
+ 
     const respone = await this.razorpay.orders.create({
       amount,
       currency: currency,
@@ -48,21 +46,6 @@ export class RazorPayService {
     });
 
     if (respone) {
-      const checkOrderId =
-        await this.prisma.userRazorpaySubscriptionData.findMany({
-          where: {
-            orderId: respone.id,
-          },
-          select: {
-            id: true,
-          },
-        });
-      if (checkOrderId && checkOrderId.length > 0) {
-        throw new InternalServerErrorException(
-          'something went wrong please try again',
-        );
-      }
-
       await this.prisma.userSubscriptionChannel.create({
         data: {
           subscriptionChannel: EnumSubscriptionChannel.razorPay,
@@ -93,14 +76,11 @@ export class RazorPayService {
     }
   }
 
-  async verifyPayment(verifyPaymentDto: VerifyPaymentDto): Promise<{
-    message: string;
+  async verifyPayment(razorpay_order_id: string,razorpay_payment_id:string,razorpay_signature:string): Promise<{
     status: string;
     method: string;
   }> {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
-      verifyPaymentDto;
-
+    
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
       throw new BadRequestException('All payment fields are required');
     }
@@ -131,7 +111,7 @@ export class RazorPayService {
           },
         });
 
-      if (subscriptionData?.paymentId == null) {
+      if (subscriptionData?.paymentId == null || undefined) {
         await this.prisma.$transaction(async () => {
           await this.prisma.userSubscriptionChannel.update({
             where: {
@@ -158,7 +138,6 @@ export class RazorPayService {
     }
 
     return {
-      message: 'Payment verified and completed successfully',
       status: payment.status,
       method: payment.method,
     };
