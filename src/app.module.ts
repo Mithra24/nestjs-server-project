@@ -11,6 +11,7 @@ import { PlansModule } from './plans/plans.module';
 import { AppProjectsModule } from './app-projects/app-projects.module';
 import { RevenueCatModule } from './revenue-cat/revenue-cat.module';
 import { ExternalServicesModule } from './external-services/external-services.module';
+import { PromotionsModule } from './promotions/promotions.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ExternalServicesModule } from './external-services/external-services.mo
     AppProjectsModule,
     RevenueCatModule,
     ExternalServicesModule,
+    PromotionsModule
   ],
   controllers: [AppController],
   providers: [AppService],
