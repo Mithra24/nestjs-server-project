@@ -17,13 +17,14 @@ import {
   CreateXsollaTokenDto,
   VerifyRazorpayPaymentDto,
 } from './dto/subscriptions.dto';
+import { XsollaService } from './xsolla/xsolla.service';
 
 @Controller('subscriptions')
 export class SubscriptionsController {
   constructor(
     private readonly subscriptionsService: SubscriptionsService,
     private readonly useridservices: UserIdService,
-   
+    private readonly xsollaService:XsollaService
   ) {}
 
   @Post('create')
@@ -59,7 +60,19 @@ export class SubscriptionsController {
     this.subscriptionsService.fetchFromRevenueCat(productIdentifier);
   }
 
-  
+  @Post('generate-token')
+  async xsollaTokenGeneration(@Body() createXsollaTokenDto:CreateXsollaTokenDto){
+    return this.xsollaService.generateToken(createXsollaTokenDto);
+  }
 
+  @Get('saved-accounts')
+  async xsollaSavedAccounts(@Body() userid:string){
+    return this.xsollaService.getXsollaAccounts(userid);
+  }
+
+  @Get('xsolla-subscriptions')
+  async xsollaSubscription(){
+    return this.xsollaService.getSubscriptionsData();
+  }
  
 }
