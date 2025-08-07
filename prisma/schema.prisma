@@ -30,8 +30,21 @@ model User {
   UserRevenueCatRelationships UserRevenueCatRelationships[]
   UserAccountResetTokens      UserAccountResetTokens[]
   UserSubscriptionChannel     UserSubscriptionChannel[]
+  UserOneTimeAccess           UserOneTimeAccess[]
 
   @@map("Users")
+}
+
+model UserOneTimeAccess {
+  id         String    @id @default(cuid()) @map("user_One_Time_Password") @db.VarChar(25)
+  userId     String    @map("user_id")
+  randomOtp  String    @map("one_Time_Password")
+  isReedemed Boolean   @map("is_Reedemed")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt  DateTime? @map("updated_at") @db.Timestamp(6)
+  User       User      @relation(fields: [userId], references: [id])
+
+  @@map("UserOneTimeAccess")
 }
 
 model UserSubscriptionChannel {
