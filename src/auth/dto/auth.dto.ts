@@ -37,3 +37,13 @@ export class RequestVerificatioDto{
   @IsNotEmpty({message:'email should not be empty'})
   email : string;
 }
+
+export class LoginOtpValidataionDto{
+  @IsEmail({},{message:'email should be valid'})
+  @IsNotEmpty({message:'email should not be empty'})
+  email : string;
+  @IsString({message:' otp should be string'})
+  @IsNotEmpty({ message: 'otp is required' })
+  otp!: string;
+
+}

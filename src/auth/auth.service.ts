@@ -8,6 +8,7 @@ import {
 import {
   AuthLoginCreateDto,
   EmailVerificationDto,
+  LoginOtpValidataionDto,
   ProcessPasswordResetDto,
   RequestPasswordResetDto,
   RequestVerificatioDto,
@@ -56,7 +57,7 @@ export class AuthService {
     });
 
     if (!userData || !userData.password) {
-      throw new NotAcceptableException('No account exits for this user');
+      throw new NotAcceptableException('No account exists for this user');
     }
 
     const isValidPassword = await bcryptCompare(password, userData?.password);
@@ -296,25 +297,23 @@ export class AuthService {
 
     const { email } = requestVerificatioDto;
 
-    if(!email){
+    if (!email) {
       throw new BadRequestException('email is required to do process');
     }
 
     const userExists = await this.prisma.user.findFirst({
-      where:{
-        email:email,
-        isEmailVerified:false
+      where: {
+        email: email,
+        isEmailVerified: false,
       },
-      select:{
-        id:true
-      }
-    })
+      select: {
+        id: true,
+      },
+    });
 
-
-    if(!userExists){
-      throw new BadRequestException("user does not exists" );
+    if (!userExists) {
+      throw new BadRequestException('user does not exists');
     }
-   
 
     const transaction = await this.prisma.$transaction(async () => {
       await this.prisma.userAccountResetTokens.updateMany({
@@ -340,7 +339,8 @@ export class AuthService {
     if (transaction) {
       this.awsEmailService.sendVerificationEmail(email, token);
       return {
-        message: 'Verification token is sent to the mail. Please check your inbox...',
+        message:
+          'Verification token is sent to the mail. Please check your inbox...',
         email: email,
       };
     } else {
@@ -403,5 +403,179 @@ export class AuthService {
         'verification not done still have to verify again! ',
       );
     }
+  }
+
+  async triggerLoginOtp(
+    requestVerificatioDto: RequestVerificatioDto,
+  ): Promise<{ message: string }> {
+    const { email } = requestVerificatioDto;
+
+    if (!email) {
+      throw new BadRequestException(
+        'EMail is required for performing the operations',
+      );
+    }
+
+    const existingUser = await this.prisma.user.findFirst({
+      where: {
+        email: email,
+      },
+      select: {
+        id: true,
+      },
+    });
+
+    if (existingUser) {
+      const otp = (await this.RandomOTPGenerator()).otp;
+
+      const otpGeneration = await this.prisma.$transaction(async () => {
+        const updatePreviousPasswords =
+          await this.prisma.userOneTimeAccess.updateMany({
+            where: {
+              userId: existingUser.id,
+              isReedemed: false,
+            },
+            data: {
+              isReedemed: true,
+            },
+          });
+
+        const createNewPasword = await this.prisma.userOneTimeAccess.create({
+          data: {
+            randomOtp: otp,
+            isReedemed: false,
+            User: {
+              connect: { id: existingUser.id },
+            },
+          },
+        });
+
+        if (updatePreviousPasswords && createNewPasword) {
+          return true;
+        }
+      });
+
+      if (otpGeneration) {
+        this.awsEmailService.sendOneTimePasswordEmail(email, otp);
+      } else {
+        throw new InternalServerErrorException(
+          'Email is not sent because of some issue , try again later',
+        );
+      }
+    } else {
+      const otp = (await this.RandomOTPGenerator()).otp;
+
+      const otpGeneration = await this.prisma.$transaction(async () => {
+        await this.prisma.user.create({
+          data: {
+            email: email,
+          },
+        });
+
+        const userid = await this.prisma.user.findFirst({
+          where: {
+            email: email,
+          },
+          select: {
+            id: true,
+          },
+        });
+
+        const updatePreviousPasswords =
+          await this.prisma.userOneTimeAccess.updateMany({
+            where: {
+              userId: userid?.id,
+              isReedemed: false,
+            },
+            data: {
+              isReedemed: true,
+            },
+          });
+
+        const createNewPasword = await this.prisma.userOneTimeAccess.create({
+          data: {
+            randomOtp: otp,
+            isReedemed: false,
+            User: {
+              connect: { id: userid?.id },
+            },
+          },
+        });
+
+        if (updatePreviousPasswords && createNewPasword && userid) {
+          return true;
+        }
+      });
+
+      if (otpGeneration) {
+        this.awsEmailService.sendOneTimePasswordEmail(email, otp);
+      } else {
+        throw new InternalServerErrorException(
+          'Email is not sent because of some issue , try again later',
+        );
+      }
+    }
+    return {
+      message: `the otp has sent to the ${email} , please check the inbox`,
+    };
+  }
+
+  private async RandomOTPGenerator(): Promise<{ otp: string }> {
+    return { otp: Math.floor(100000 + Math.random() * 900000).toString() };
+  }
+
+  async loginOtpValidataion(
+    loginOtpValidataionDto: LoginOtpValidataionDto,
+  ): Promise<{
+    accessToken: string | null;
+    isAccountPendingVerification: boolean;
+  }> {
+    const { email, otp } = loginOtpValidataionDto;
+
+    const user = await this.prisma.user.findFirst({
+      where: { email },
+      select: {
+        id: true,
+        isEmailVerified: true,
+      },
+    });
+
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+    const otpUpdation = await this.prisma.$transaction(async () => {
+      const getOtp = await this.prisma.userOneTimeAccess.findFirst({
+        where: {
+          userId: user.id,
+          isReedemed: false,
+        },
+        select: {
+          randomOtp: true,
+          id: true,
+        },
+      });
+      const updateOtp = await this.prisma.userOneTimeAccess.update({
+        where: {
+          id: getOtp?.id,
+        },
+        data: {
+          isReedemed: true,
+        },
+      });
+      return {
+        getOtp,
+        updateOtp
+      };
+    });
+
+    if (!otpUpdation || otpUpdation.getOtp?.randomOtp !== otp) {
+      throw new BadRequestException('The OTP is invalid or expired');
+    }
+
+    const token = await this.tokenService.createToken(user.id);
+    return {
+      accessToken: token.accessToken,
+      isAccountPendingVerification: !user.isEmailVerified,
+    };
   }
 }

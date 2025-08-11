@@ -1,8 +1,17 @@
-import { BadRequestException, Body, Controller, Get, Patch, Post, Req } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Req,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import {
   AuthLoginCreateDto,
   EmailVerificationDto,
+  LoginOtpValidataionDto,
   ProcessPasswordResetDto,
   RequestPasswordResetDto,
   RequestVerificatioDto,
@@ -13,8 +22,9 @@ import { privateDecrypt } from 'crypto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService,
-    private readonly userIdService:UserIdService
+  constructor(
+    private readonly authService: AuthService,
+    private readonly userIdService: UserIdService,
   ) {}
 
   @Post('login')
@@ -38,28 +48,38 @@ export class AuthController {
   async processPasswordReset(
     @Body() processPasswordResetDto: ProcessPasswordResetDto,
   ) {
-    return this.authService.processPasswordReset(
-      processPasswordResetDto,
-    );
+    return this.authService.processPasswordReset(processPasswordResetDto);
   }
 
   @Post('verify-email')
-  async emailVerification(@Body() emailVerificationDto:EmailVerificationDto){
+  async emailVerification(@Body() emailVerificationDto: EmailVerificationDto) {
     return this.authService.verifyEmail(emailVerificationDto);
-
   }
 
   @Post('request-verify-account')
-  async requestVerification(@Req() req:Request , @Body() requestVerificatioDto:RequestVerificatioDto){
+  async requestVerification(
+    @Req() req: Request,
+    @Body() requestVerificatioDto: RequestVerificatioDto,
+  ) {
+    const user = this.userIdService.extractUserId(req);
 
-    const user = this.userIdService.extractUserId(req)
-
-    if(!user){
+    if (!user) {
       throw new BadRequestException('something went wrong');
+    } else {
+      return this.authService.triggerEmailVerification(
+        user,
+        requestVerificatioDto,
+      );
     }
-    else{
-      return this.authService.triggerEmailVerification(user,requestVerificatioDto);
-    }
+  }
 
+  @Post('web-login')
+  async requestLoginOtp(@Body() requestVerificatioDto:RequestVerificatioDto){
+    return this.authService.triggerLoginOtp(requestVerificatioDto);
+  }
+
+  @Post('otp-validate')
+  async otpLoginValidation(@Body() loginOtpValidataionDto:LoginOtpValidataionDto){
+    return this.authService.loginOtpValidataion(loginOtpValidataionDto);
   }
 }

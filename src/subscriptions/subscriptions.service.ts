@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
@@ -48,7 +49,7 @@ export class SubscriptionsService {
     } else {
       const razorPayOrder = await this.razorPayServices.createOrder(
         userid,
-        Math.ceil(fetchAmount.price*100),
+        Math.ceil(fetchAmount.price * 100),
         fetchAmount?.currency,
         planId,
       );
@@ -85,13 +86,32 @@ export class SubscriptionsService {
     }
   }
 
-  async fetchSubscriptions(request: Request): Promise<any> {
+  async fetchSubscriptions(request: Request): Promise<{subscriptionStatus:boolean}> {
     if (!request) {
       throw new InternalServerErrorException(
         'Something went wrong while fetching subscriptions',
       );
     }
     const userId = await this.userIdService.extractUserId(request);
+
+    const subscriptionStatus =
+      await this.prisma.userSubscriptionChannel.findFirst({
+        where: {
+          userId: userId,
+        },
+        select: {
+          subscriptionChannel: true,
+          isSubscriptionActive: true,
+        },
+      });
+
+    if (subscriptionStatus) {
+      return {
+        subscriptionStatus: true,
+      };
+    } else {
+      return { subscriptionStatus: false };
+    }
   }
 
   async storeSubcriptionData(req: Request): Promise<{ message: string }> {

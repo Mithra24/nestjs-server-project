@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { SubscriptionsService } from './subscriptions.service';
 import { Request } from 'express';
-import { RazorPayService } from 'src/razor-pay/razor-pay.service';
 import { UserIdService } from 'src/auth/core/user-id.services';
 import {
   CreateSubscriptionDto,
